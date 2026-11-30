@@ -43,4 +43,30 @@ public class Library implements Sortable, Iterable<Media> {
         toConsume.push((Book) m);
         return m;
     }
+
+    public Media peekToConsume() {
+        if (toConsume.isEmpty()) {
+            return null; 
+        }
+        return toConsume.peek();
+    }
+
+    public Media popToConsume() {
+        if (toConsume.isEmpty()) {
+            return null; 
+        }
+        return toConsume.pop();
+    }
+
+    public Media finishFirstToConsume() {
+        if (toConsume.isEmpty()) {
+            return null; 
+        }
+        Media m = toConsume.pop();
+        m.finish();
+        finished.add(m);
+        return m;
+    }
+
+    
 }
