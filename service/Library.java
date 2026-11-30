@@ -12,10 +12,10 @@ import structures.MediaHashMap;
 import structures.MediaBST;
 
 public class Library implements Sortable, Iterable<Media> {
-    private ArrayList<Media> finished;
-    private CustomStack<Media> toConsume;
-    private MediaHashMap hashIndex;
-    private MediaBST titleTree;
+    private final ArrayList<Media> finished;
+    private final CustomStack<Media> toConsume;
+    private final MediaHashMap hashIndex;
+    private final MediaBST titleTree;
 
     public Library() {
         finished = new ArrayList<>();
@@ -24,17 +24,17 @@ public class Library implements Sortable, Iterable<Media> {
         titleTree = new MediaBST();
     }
 
-    public boolean addFinished(Media m){
+    public boolean addFinished(String title, Media m){
         if (m == null) {
             throw new IllegalArgumentException("Media cannot be null");
         }
-        if (finished.contains(m)) {
+        if (hashIndex.contains(m)) {
             return false; 
         }
         m.finish();
         finished.add(m);
-        hashIndex.put(m);
-        titleTree.insert(m);
+        hashIndex.put(title, m);
+        titleTree.insert(title, m);
         return true;
     }
 
@@ -56,7 +56,7 @@ public class Library implements Sortable, Iterable<Media> {
         return toConsume.peek();
     }
 
-    public Media popToConsume() {
+    public Media popToConsume() {why 
         if (toConsume.isEmpty()) {
             return null; 
         }
@@ -95,14 +95,26 @@ public class Library implements Sortable, Iterable<Media> {
     @Override
     public List<Media> sortByGenre() {
         List<Media> sortedList = new ArrayList<>(finished);
-        sortedList.sort((m1, m2) -> m1.getGenre().compareToIgnoreCase(m2.getGenre()));
+        sortedList.sort((m1, m2) -> m1.compareGenreTo(m2));
+        return sortedList;
+    }
+
+    public List<Media> sortByYear() {
+        List<Media> sortedList = new ArrayList<>(finished);
+        sortedList.sort((m1, m2) -> m1.compareYearTo(m2));
+        return sortedList;
+    }
+
+    public List<Media> sortByType() {
+        List<Media> sortedList = new ArrayList<>(finished);
+        sortedList.sort((m1, m2) -> m1.compareTypeTo(m2));
         return sortedList;
     }
 
     @Override
     public List<Media> sortByRating() {
         List<Media> sortedList = new ArrayList<>(finished);
-        sorted.sort((m1, m2) -> m2.compareRatingTo(m1));
+        sortedList.sort((m1, m2) -> m2.compareRatingTo(m1));
         return sortedList;
     }
 
@@ -132,7 +144,4 @@ public class Library implements Sortable, Iterable<Media> {
     public Iterator<Media> iterator() {
         return new LibraryIterator();
     }
-
-
-
 }
