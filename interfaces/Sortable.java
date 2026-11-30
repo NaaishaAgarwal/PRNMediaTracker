@@ -1,5 +1,6 @@
 package interfaces;
 public interface Sortable {
-
-    void sort();
+    void sortByTitle();
+    void sortByGenre();
+    void sortByRating();
 } 
