@@ -1,4 +1,77 @@
 package structures;
-public class CustomStack {
-    
+
+import java.util.NoSuchElementException;
+
+public class CustomStack<T> {
+
+    private static class Node<T> {
+        private T data;
+        private Node<T> next;
+
+        private Node(T data, Node<T> next) {
+            this.data = data;
+            this.next = next;
+        }
+    }
+
+    private Node<T> top;
+    private int size;
+
+    public CustomStack() {
+        this.top = null;
+        this.size = 0;
+    }
+
+    /**
+     * Pushes an item onto the stack.
+     * @param item the item to push
+     */
+    public void push(T item) {
+        top = new Node<>(item, top);
+        size++;
+    }
+
+    /**
+     * Removes and returns the top item from the stack.
+     * @return the top item
+     * @throws NoSuchElementException if the stack is empty
+     */
+    public T pop() {
+        if (isEmpty()) {
+            throw new NoSuchElementException("Stack is empty");
+        }
+        T item = top.data;
+        top = top.next;
+        size--;
+
+        return item;
+    }
+
+    /**
+     * Returns the top item from the stack without removing it.
+     * @return the top item
+     * @throws NoSuchElementException if the stack is empty
+     */
+    public T peek() {
+        if (isEmpty()) {
+            throw new NoSuchElementException("Stack is empty");
+        }
+        return top.data;
+    }
+
+    /**
+     * Checks if the stack is empty.
+     * @return true if the stack is empty, false otherwise
+     */
+    public boolean isEmpty() {
+        return top == null;
+    }
+
+    /**
+     * Returns the number of items in the stack.
+     * @return the number of items in the stack
+     */
+    public int size() {
+        return size;
+    }
 }
