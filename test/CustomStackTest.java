@@ -80,4 +80,47 @@ public class CustomStackTest {
         assertEquals(20, stack.pop());
         assertEquals(10, stack.pop());
     }
+
+    @Test
+public void testContains() {
+    CustomStack<String> stack = new CustomStack<>();
+
+    stack.push("Fourth Wing");
+    stack.push("Powerless");
+    stack.push("Binding 13");
+
+    assertTrue(stack.contains("Fourth Wing"));
+    assertTrue(stack.contains("Powerless"));
+    assertTrue(stack.contains("Binding 13"));
+    assertFalse(stack.contains("Twilight"));
+}
+
+@Test
+public void testContainsEmptyStack() {
+    CustomStack<String> stack = new CustomStack<>();
+
+    assertFalse(stack.contains("Fourth Wing"));
+}
+
+@Test
+public void testContainsDoesNotModifyStack() {
+    CustomStack<String> stack = new CustomStack<>();
+
+    stack.push("Fourth Wing");
+    stack.push("Powerless");
+
+    assertTrue(stack.contains("Fourth Wing"));
+    assertEquals(2, stack.size());
+    assertEquals("Powerless", stack.peek());
+}
+
+@Test
+public void testContainsAfterPop() {
+    CustomStack<String> stack = new CustomStack<>();
+
+    stack.push("Fourth Wing");
+    stack.pop();
+
+    assertFalse(stack.contains("Fourth Wing"));
+}
 }

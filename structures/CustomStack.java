@@ -1,4 +1,5 @@
 package structures;
+import java.util.Objects;
 
 import java.util.NoSuchElementException;
 
@@ -74,4 +75,23 @@ public class CustomStack<T> {
     public int size() {
         return size;
     }
+
+    /**
+     * Checks if the stack contains a specific item.
+     * @param item the item to search for
+     * @return true if the stack contains the item, false otherwise
+     */
+    public boolean contains(T item) {
+    Node<T> current = top;
+
+    while (current != null) {
+        if (Objects.equals(current.data, item)) {
+            return true;
+        }
+
+        current = current.next;
+    }
+
+    return false;
+}
 }
