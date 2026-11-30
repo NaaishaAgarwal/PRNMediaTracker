@@ -144,4 +144,70 @@ public class MediaHashMapTest {
             () -> map.get("Book", null)
         );
     }
+
+    @Test
+public void testContains() {
+    MediaHashMap map = new MediaHashMap();
+
+    Book book = new Book(
+        "Fourth Wing", "Fantasy", 2023,
+        "Rebecca Yarros", 528
+    );
+
+    map.put("Fourth Wing", book);
+
+    assertTrue(map.contains("Book", "Fourth Wing"));
+    assertFalse(map.contains("Book", "Powerless"));
+}
+
+@Test
+public void testContainsEmptyMap() {
+    MediaHashMap map = new MediaHashMap();
+
+    assertFalse(map.contains("Book", "Fourth Wing"));
+}
+
+@Test
+public void testContainsCaseInsensitive() {
+    MediaHashMap map = new MediaHashMap();
+
+    Book book = new Book(
+        "Fourth Wing", "Fantasy", 2023,
+        "Rebecca Yarros", 528
+    );
+
+    map.put("Fourth Wing", book);
+
+    assertTrue(map.contains("book", "FOURTH WING"));
+    assertTrue(map.contains("BOOK", "fourth wing"));
+}
+
+@Test
+public void testContainsWrongType() {
+    MediaHashMap map = new MediaHashMap();
+
+    Book book = new Book(
+        "Fourth Wing", "Fantasy", 2023,
+        "Rebecca Yarros", 528
+    );
+
+    map.put("Fourth Wing", book);
+
+    assertFalse(map.contains("Movie", "Fourth Wing"));
+}
+
+@Test
+public void testContainsInvalidInput() {
+    MediaHashMap map = new MediaHashMap();
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> map.contains(null, "Fourth Wing")
+    );
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> map.contains("Book", null)
+    );
+}
 }

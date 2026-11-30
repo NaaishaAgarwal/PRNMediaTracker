@@ -95,4 +95,14 @@ public class MediaHashMap {
 
         return null;
     }
+
+    /**
+     * Checks if the hash map contains a media item with the specified type and title.
+     * @param type the type of the media item
+     * @param title the title of the media item
+     * @return true if the hash map contains the media item, false otherwise
+     */
+    public boolean contains(String type, String title) {
+    return get(type, title) != null;
+}
 }
