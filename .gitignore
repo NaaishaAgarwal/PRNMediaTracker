@@ -1,1 +1,23 @@
+# Compiled Java files
+*.class
+bin/
+out/
+target/
+build/
+
+# Local JavaFX SDK
+javafx-sdk*/
+
+# macOS files
 .DS_Store
+
+# Logs
+*.log
+
+# Local environment variables
+.env
+
+.DS_Store
+lib/
+/out/
+/bin/

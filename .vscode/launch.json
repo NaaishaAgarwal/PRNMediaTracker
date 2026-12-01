@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "MediaTrackerApp",
+            "request": "launch",
+            "mainClass": "CounterApp",
+            "vmArgs": "--module-path /Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib --add-modules javafx.controls --enable-native-access=javafx.graphics"
+        }
+    ]
+}

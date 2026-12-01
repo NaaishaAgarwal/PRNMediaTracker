@@ -1,6 +1,7 @@
 
 package model;
 
+/** Stores a TV show and tracks watched episodes. */
 public class TVShow extends Media {
 
     private final String creator;
@@ -9,6 +10,18 @@ public class TVShow extends Media {
 
     private int episodesWatched;
 
+    /**
+     * Creates a TV show.
+     * @param title the title
+     * @param genre the genre
+     * @param releaseYear the release year
+     * @param rating the rating, or NaN if unrated
+     * @param status the consumption status
+     * @param creator the creator
+     * @param totalSeasons the number of seasons
+     * @param totalEpisodes the number of episodes
+     * @throws IllegalArgumentException if any detail is invalid
+     */
     public TVShow(String title, String genre,
                   int releaseYear, double rating,
                   String status, String creator,
@@ -34,6 +47,10 @@ public class TVShow extends Media {
         this.episodesWatched = 0;
     }
 
+    /**
+     * Records one watched episode and updates the status.
+     * @throws IllegalStateException if the show is already completed
+     */
     public void watchEpisode() {
         if (episodesWatched >= totalEpisodes) {
             throw new IllegalStateException(
@@ -58,10 +75,18 @@ public class TVShow extends Media {
         }
     }
 
+    /**
+     * Checks whether all episodes have been watched.
+     * @return true if all episodes have been watched
+     */
     public boolean hasFinishedAllEpisodes() {
         return episodesWatched == totalEpisodes;
     }
 
+    /**
+     * Describes the TV show.
+     * @return a summary of the TV show
+     */
     @Override
     public String displaySummary() {
         return "TV SHOW\n"
