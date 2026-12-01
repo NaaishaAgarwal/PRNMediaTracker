@@ -1,183 +1,123 @@
-# Media Tracker (JavaFX)
+# Media Tracker
 
-Media Tracker is a Java desktop app for keeping track of books, movies, and TV
-shows. It has three tabs:
+## 1. Project Description
 
-- **Completed:** search part of a title or choose **Exact title** for a hash-map
-  lookup. Choose a media type, sort results, or click **Show All** to reset search.
-- **Planned:** see every planned item and filter by Book, Movie, or TV Show.
-  The separate **Next overall** preview shows the item that **Mark next completed**
-  and **Remove next** act on. Filtering the list keeps the stack order unchanged.
-- **Add media:** enter a book, movie, or TV show and choose Planned or Completed.
+Media Tracker is a Java desktop application that allows users to organize and track books, movies, and TV shows. Users can add media, manage their planned and completed collections, search for titles, and sort completed media.
 
-The app opens with 75 personal examples: 50 completed items and 25 planned items.
-These use your Goodreads read/TBR shelves and Netflix viewing history, plus
-movie and show recommendations. Your Goodreads ratings are kept; Netflix items
-are unrated. Netflix completion is inferred from viewing activity, with full
-episode coverage and finale entries checked for completed shows.
+The application uses JavaFX for its graphical user interface and incorporates custom data structures to store, organize, and retrieve media. The application starts with 75 sample media items: 50 completed and 25 planned.
 
-Everything is stored in memory. Restarting the app restores the original sample
-library and clears changes from the previous session. The titles, sources, and
-recommendation reasons are listed in [Sample data](docs/SAMPLE_DATA.md).
+## 2. Course Topics
 
-## What you need
+### Object-Oriented Programming
 
-- A JDK and a compatible [JavaFX SDK](https://openjfx.io/openjfx-docs/).
-  This project was checked with JDK 25 and the installed JavaFX SDK 27.0.1.1.
-  Download an SDK for your own operating system and CPU (for example, macOS
-  ARM64, macOS x64, Windows x64, or Linux x64). Native JavaFX libraries differ
-  between platforms; use your own SDK rather than a teammate's SDK files.
-- For tests, a JUnit Platform Console Standalone jar in `lib/`.
-  The current local jar is `lib/junit-platform-console-standalone-1.13.2.jar`.
-- A desktop session to open the app and run the JavaFX GUI tests.
+- **Inheritance:** Book, Movie, and TVShow extend the abstract Media class, sharing common functionality while maintaining their own specialized attributes and behaviors.
+- **Abstraction:** The abstract Media class defines common media behaviors and requires subclasses to implement their own display summaries.
+- **Interfaces:** Interfaces define shared behaviors, including rating and comparison operations.
+- **Polymorphism:** Different media types can be stored and manipulated as Media objects within the same data structures.
+- **Encapsulation:** Private fields and controlled methods protect object data and manage interactions between classes.
+- **Generics:** CustomStack uses generics to store different types of objects without requiring separate stack implementations.
 
-Use the `.sh` scripts on macOS/Linux and the `.ps1` scripts in Windows PowerShell.
-Run them from the project folder. You do not need Maven or Gradle.
+### Data Structures
 
-## Run the app
+- **Stack:** A custom generic linked stack manages planned media using Last-In, First-Out (LIFO) ordering. Users can add, view, remove, and complete the next planned item.
+- **Hash Map:** A custom hash map supports exact-title searches and duplicate detection. It uses 16 buckets and collision chaining to store multiple items that hash to the same index. Media type and title are used together to distinguish items.
+- **Binary Search Tree:** A custom binary search tree organizes media alphabetically by title. Media type is used to distinguish items with identical titles.
+- **ArrayLists:** ArrayLists are used to store collections, hash map buckets, and search results.
 
-```sh
-./run.sh
-```
+### Algorithms
 
-This compiles the Java files, copies the stylesheet, and opens the Media Tracker
-window. The scripts automatically find an SDK inside `~/JavaLibraries/` or an
-extracted `javafx-sdk*` folder inside this project.
+- **Hashing:** Media types and titles are normalized and converted into bucket indices for exact-title lookup.
+- **Depth-First Search (DFS):** Recursive DFS traverses the binary search tree to find case-insensitive partial-title matches.
+- **In-Order Traversal:** The binary search tree is traversed in order to return media alphabetically.
+- **Recursion:** Recursive methods are used for BST insertion, in-order traversal, and depth-first search.
+- **Sorting:** Users can sort completed media, including by title and rating.
+- **Iteration:** Media collections are traversed to support filtering, searching, and displaying items.
 
-To open an empty library instead of the personal examples:
+### Testing
 
-```sh
-./run.sh --empty
-```
+JUnit tests are used to verify individual data structures, model behavior, library functionality, and GUI interactions. Tests cover insertion, retrieval, duplicate detection, hash collisions, traversal, invalid inputs, and other edge cases.
 
-If your SDK is somewhere else, set its location first:
+### Graphical User Interface
 
-```sh
-export JAVAFX_HOME="/path/to/javafx-sdk"
-./run.sh
-```
+JavaFX is used to create an interactive desktop application with three main views: Completed, Planned, and Add Media. CSS is used to style the application.
 
-`JAVAFX_HOME` can point to the SDK folder or its `lib` folder. If you set
-`JAVA_HOME`, the scripts use the Java and compiler from that JDK.
+## 3. Using the Application
 
-On Windows, run the matching PowerShell script:
+#### Completed Tab
 
-```powershell
-$env:JAVAFX_HOME = 'C:\path\to\javafx-sdk'
-.\run.ps1
-```
+- Search for media using a full or partial title.
+- Select Exact Title to search using the hash map.
+- Filter results by media type.
+- Sort completed media.
+- Select Show All to reset the search.
 
-Use `.\run.ps1 --empty` for an empty library. Windows also discovers SDKs in
-the project folder or your `JavaLibraries` folder automatically.
+#### Planned Tab
 
-To compile without opening a window:
+- View and filter planned media.
+- View the next overall item in the stack.
+- Mark the next item as completed or remove it.
+- Filtering does not change the order of the stack.
 
-```sh
-./build.sh
-```
+#### Add Media Tab
 
-On Windows, use `.\build.ps1`.
+- Select Book, Movie, or TV Show.
+- Enter the required information.
+- Optionally enter a rating between 0 and 5.
+- Choose whether to add the item to Planned or Completed.
+- Click Add Media to save the item.
 
-## Run in VS Code
+Duplicate items of the same media type and title are not allowed. However, a book and movie with the same title can exist separately.
 
-1. Open this project folder in VS Code with the Extension Pack for Java installed.
-2. Run `./build.sh` (macOS/Linux) or `.\build.ps1` (Windows) once so the Java
-   extension can find the SDK libraries.
-3. Open **Run and Debug**, choose **Run Media Tracker (JavaFX)**, and press **F5**.
+All changes are stored in memory and reset when the application is restarted.
 
-The launch configuration builds the project and runs `mediaTracker.Main`, which
-opens `gui.MediaTrackerApp`. All IDE paths are project-relative. The build creates
-`build/javafx`, a symbolic link on macOS/Linux or a junction on Windows, pointing
-to your local SDK. It is generated and ignored by Git. Teammates do not edit
-`launch.json` or `settings.json`: they supply their own SDK through the discovery
-folders or `JAVAFX_HOME` and build. If the SDK moves, set its new location and rebuild.
+## 4. Challenges
 
-## Try it
+Some of the main challenges we faced during development included:
 
-1. Open **Add media** and enter a title, genre, release year, and author.
-2. For a book, enter the page count. Movies use duration in minutes. TV shows
-   use seasons and total episodes.
-3. Leave the rating blank, or enter a number from 0 to 5.
-4. Choose **Planned** and click **Add media**.
-5. Open **Planned**, check **Next overall**, and click **Mark next completed**.
-6. Open **Completed** to see the item. Search using any part of its title,
-   choose **Exact title** for the full title, or choose a sort order. **Show All**
-   clears the title, search mode, and type filter while keeping your sort choice.
+- Implementing custom data structures rather than relying entirely on Java's built-in collections.
+- Handling hash collisions while preventing duplicate media items.
+- Implementing recursive tree traversal for alphabetical ordering and partial-title searches.
+- Maintaining consistency between the planned and completed collections.
+- Integrating independently developed components into one application.
+- Configuring JavaFX and JUnit across different computers.
+- Managing Git branches and integrating different versions of the project.
 
-Years, page counts, duration, seasons, and episodes must be positive whole
-numbers. The same type and title cannot exist in both Planned and Completed,
-and title comparisons ignore case. To finish a planned item, use the completion
-action to move it into Completed. A book and movie named *Twilight* are separate
-items because their types differ. Rating sort shows the highest ratings first,
-with unrated items last.
+## 5. Group Member Contributions
 
-## Run the tests
+### Prisha Nair
 
-```sh
-./test.sh
-```
+- Designed and implemented the custom generic linked stack.
+- Designed and implemented the custom hash map with collision chaining.
+- Designed and implemented the binary search tree with recursive insertion, in-order traversal, and depth-first search.
+- Developed JUnit tests for all three custom data structures.
+- Contributed to project documentation and integration.
 
-On Windows, use `.\test.ps1`. To use a JUnit jar outside `lib/`, set
-`$env:JUNIT_JAR = 'C:\path\to\junit-platform-console-standalone.jar'` first.
+### Naaisha Agarwal
 
-This builds the project and runs all JUnit tests, including the JavaFX GUI tests.
-The GUI tests run on the JavaFX application thread and briefly open a window.
-They check adding media, validation, duplicates across both collections,
-completion, removal, exact and partial search, Show All, planned type filters,
-sorting, independent snapshots, getters, and stylesheet loading.
-Do not set `java.awt.headless=true`; these are
-JavaFX tests and require a display.
+- Designed and implemented the Media, Book, Movie, and TVShow classes.
+- Developed the shared interfaces and media behaviors.
+- Implemented the Library class and its collection management functionality.
+- Developed sorting and iteration functionality.
+- Contributed to testing and application integration.
 
-If your JUnit jar is outside `lib/`:
+### Rddhima
 
-```sh
-JUNIT_JAR="/path/to/junit-platform-console-standalone.jar" ./test.sh
-```
+- Designed and developed the graphical user interface.
+- Implemented the Completed, Planned, and Add Media views.
+- Developed the application's visual layout and styling.
+- Connected user interactions to the underlying library functionality.
+- Contributed to GUI testing and application integration.
 
-To run only the model and data structure tests without a desktop display:
+## 6. Use of Artificial Intelligence
 
-```sh
-./test.sh --exclude-classname='.*GuiIntegrationTest'
-```
+We used artificial intelligence tools, including ChatGPT, to assist with the development of our project.
 
-## Project files
+AI was used to:
 
-- `src/mediaTracker/Main.java`: starts the JavaFX app.
-- `src/mediaTracker/ConsoleDemo.java`: the original console demonstration.
-- `src/gui/`: the JavaFX window and its three views.
-- `src/model/`: books, movies, TV shows, ratings, and status.
-- `src/service/Library.java`: stores and searches completed and planned media.
-- `src/service/SampleLibrary.java`: the 75 personal examples loaded at startup.
-- `src/structures/`: the custom stack, hash map, and binary search tree.
-- `src/interfaces/`: shared rating and sorting operations.
-- `src/resources/styles.css`: JavaFX styling, loaded as `/resources/styles.css`.
-- `src/test/`: JUnit tests.
-- `out/` and `build/`: generated files; do not edit them.
+- Brainstorm project ideas and plan the program structure.
+- Identify potential edge cases.
+- Troubleshoot compilation errors, dependency configuration, and Git commands.
 
-Models expose `getTitle()` and `getType()`. The type names used by the hash index
-are `Book`, `Movie`, and `TVShow`; the GUI displays TVShow as **TV Show**.
+## 7. External References
 
-To generate the source Javadocs with strict checks on macOS/Linux:
-
-```sh
-./javadoc.sh
-```
-
-Open `build/javadoc/index.html` to read them. Windows users can run the same
-JDK `javadoc` tool against `src/`, using `build/javafx` as the module path and
-adding the `javafx.controls` module.
-
-The stylesheet uses JavaFX `-fx-` properties, following the
-[JavaFX CSS reference](https://openjfx.io/javadoc/25/javafx.graphics/javafx/scene/doc-files/cssref.html).
-The build copies it to `out/resources/` so it is available when the app starts.
-
-To run the original console demonstration after building:
-
-```sh
-java -cp out mediaTracker.ConsoleDemo
-```
-
-If you see a missing JavaFX SDK message, check `JAVAFX_HOME`. If you see
-`UnsupportedClassVersionError` or a compiler error about a class file version,
-your JDK is too old for that SDK; select a compatible JDK using `JAVA_HOME`.
-If you see a missing stylesheet message, run `./build.sh` again.
+- [Sample Data](docs/SAMPLE_DATA.md) - Sources and descriptions of the sample books, movies, and TV shows included in the application.
