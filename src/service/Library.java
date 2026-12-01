@@ -12,9 +12,13 @@ import structures.MediaHashMap;
 
 /** Manages completed media and a stack of planned media. */
 public class Library implements Sortable, Iterable<Media> {
+    /** Completed media in insertion order. */
     private final ArrayList<Media> finished;
+    /** Planned media in last-in, first-out consumption order. */
     private final CustomStack<Media> toConsume;
+    /** The type-and-title hash index over completed media. */
     private final MediaHashMap hashIndex;
+    /** The completed-media tree used for title sorting and partial search. */
     private final MediaBST titleTree;
 
     /** Creates an empty library. */
@@ -28,21 +32,29 @@ public class Library implements Sortable, Iterable<Media> {
     /**
      * Adds an item to the completed collection.
      * @param m the media item
-     * @return true if the item was added
+     * @return true if added, or false if this type and title already exist in either collection
      * @throws IllegalArgumentException if the item is null
      */
     public boolean addFinished(Media m) {
         if (m == null) {
             throw new IllegalArgumentException("Media cannot be null");
         }
-        if (hashIndex.contains(m)) {
+        if (hashIndex.contains(m) || toConsume.contains(m)) {
             return false;
         }
+        storeFinished(m);
+        return true;
+    }
+
+    /**
+     * Updates the completed collection and both indexes after duplicate checks.
+     * @param m the item to mark completed and index
+     */
+    private void storeFinished(Media m) {
         m.finish();
         finished.add(m);
         hashIndex.put(m);
         titleTree.insert(m);
-        return true;
     }
 
     /**
@@ -87,14 +99,24 @@ public class Library implements Sortable, Iterable<Media> {
     }
 
     /**
-     * Completes the next planned item before removing it.
+     * Copies all planned media without consuming the stack.
+     * @return a new list in next-to-consume order, from stack top to bottom
+     */
+    public List<Media> listToConsume() {
+        return toConsume.toList();
+    }
+
+    /**
+     * Moves the next planned item to Completed and updates both completed indexes.
      * @return the completed top item, or null if it could not be completed
      */
     public Media finishFirstToConsume() {
-        if (toConsume.isEmpty() || !addFinished(toConsume.peek())) {
+        if (toConsume.isEmpty() || hashIndex.contains(toConsume.peek())) {
             return null;
         }
-        return toConsume.pop();
+        Media next = toConsume.pop();
+        storeFinished(next);
+        return next;
     }
 
     /**
@@ -184,6 +206,7 @@ public class Library implements Sortable, Iterable<Media> {
 
     /** Iterates over completed media in insertion order. */
     private class LibraryIterator implements Iterator<Media> {
+        /** The next position returned by this completed-media iterator. */
         private int index;
 
         /** Creates an iterator at the start of the collection. */

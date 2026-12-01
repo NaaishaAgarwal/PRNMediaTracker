@@ -11,6 +11,26 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests media identity, comparisons, and validation. */
 public class MediaTest {
+    /** Creates a test instance for media validation, identity, and state changes. */
+    public MediaTest() {
+    }
+
+    /** The public getters preserve titles and use the hash index's canonical type names. */
+    @Test
+    public void testTitleAndTypeGetters() {
+        Book book = new Book("Mixed CASE title", "Fiction", 2020, "Author", 100);
+        Movie movie = new Movie("Movie", "Drama", 2020, 3, "Not Started", "Director", 90);
+        TVShow show = new TVShow("Show", "Drama", 2020, Double.NaN, "Not Started", "Creator", 1, 8);
+        assertEquals("Mixed CASE title", book.getTitle());
+        assertEquals("Book", book.getType());
+        assertEquals("Movie", movie.getType());
+        assertEquals("TVShow", show.getType());
+        book.finish();
+        book.rate(5);
+        assertEquals("Mixed CASE title", book.getTitle());
+        assertEquals("Book", book.getType());
+    }
+
     /** Tests identity using only the media type and title. */
     @Test
     public void testEquality() {

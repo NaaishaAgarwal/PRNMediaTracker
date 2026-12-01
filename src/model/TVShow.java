@@ -4,10 +4,14 @@ package model;
 /** Stores a TV show and tracks watched episodes. */
 public class TVShow extends Media {
 
+    /** The credited creator or creators of the show. */
     private final String creator;
+    /** The positive number of seasons covered by this entry. */
     private final int totalSeasons;
+    /** The positive number of episodes covered by this entry. */
     private final int totalEpisodes;
 
+    /** The watched episode count; completing the show sets it to the total. */
     private int episodesWatched;
 
     /**

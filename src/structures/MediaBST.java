@@ -10,8 +10,11 @@ public class MediaBST {
     /** Stores a media item and its child nodes. */
     private static class Node {
 
+        /** The media item that determines this node's type-and-title ordering. */
         private final Media data;
+        /** The subtree containing earlier titles or media types. */
         private Node left;
+        /** The subtree containing later titles or media types. */
         private Node right;
 
         /**
@@ -25,6 +28,7 @@ public class MediaBST {
         }
     }
 
+    /** The root node, or null for an empty tree. */
     private Node root;
 
     /** Creates an empty tree. */

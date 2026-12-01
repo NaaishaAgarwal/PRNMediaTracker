@@ -5,15 +5,15 @@
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
         "lib/**/*.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.base.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.controls.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.graphics.jar"
+        "build/javafx/javafx.base.jar",
+        "build/javafx/javafx.controls.jar",
+        "build/javafx/javafx.graphics.jar"
     ],
     "java.test.config": {
         "name": "JavaFX tests",
         "vmArgs": [
             "--module-path",
-            "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib",
+            "${workspaceFolder}/build/javafx",
             "--add-modules=javafx.controls",
             "--enable-native-access=javafx.graphics"
         ]

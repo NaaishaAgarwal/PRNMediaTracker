@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests tree insertion, traversal, and searching. */
 public class MediaBSTTest {
+    /** Creates a test instance for tree insertion, ordering, and title matching. */
+    public MediaBSTTest() {
+    }
+
 
     /** Tests that returned lists do not expose the tree. */
     @Test

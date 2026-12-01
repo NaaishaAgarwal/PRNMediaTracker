@@ -5,6 +5,10 @@
             "label": "Build JavaFX",
             "type": "process",
             "command": "${workspaceFolder}/build.sh",
+            "windows": {
+                "command": "powershell.exe",
+                "args": ["-NoProfile", "-File", "${workspaceFolder}/build.ps1"]
+            },
             "options": { "cwd": "${workspaceFolder}" },
             "group": { "kind": "build", "isDefault": true },
             "problemMatcher": ["$javac"]
@@ -13,6 +17,10 @@
             "label": "Test Media Tracker",
             "type": "process",
             "command": "${workspaceFolder}/test.sh",
+            "windows": {
+                "command": "powershell.exe",
+                "args": ["-NoProfile", "-File", "${workspaceFolder}/test.ps1"]
+            },
             "options": { "cwd": "${workspaceFolder}" },
             "problemMatcher": ["$javac"]
         }

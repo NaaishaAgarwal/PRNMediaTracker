@@ -4,7 +4,9 @@ package model;
 /** Stores a movie and its director and duration. */
 public class Movie extends Media {
 
+    /** The director credited for this movie. */
     private final String director;
+    /** The positive running time in minutes. */
     private final int durationMinutes;
 
     /**

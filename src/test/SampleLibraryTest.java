@@ -16,6 +16,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Checks the personal sample's counts, ratings, stack order, and independent state. */
 public class SampleLibraryTest {
+    /** Creates a test instance for the independent personal sample collections. */
+    public SampleLibraryTest() {
+    }
+
+    /** Checks completed counts, unique identities, indexes, and fully watched shows. */
     @Test
     public void testCompletedExamples() {
         Library library = SampleLibrary.create();
@@ -38,6 +43,7 @@ public class SampleLibraryTest {
         }
     }
 
+    /** Checks planned type counts, unrated status, order, and separation from Completed. */
     @Test
     public void testPlannedExamplesAndNoOverlap() {
         Library library = SampleLibrary.create();
@@ -60,6 +66,7 @@ public class SampleLibraryTest {
         assertNull(library.peekToConsume());
     }
 
+    /** Checks exported fractional ratings and excludes unfinished source books. */
     @Test
     public void testSourceRatingsAndSelections() {
         Library library = SampleLibrary.create();
@@ -76,6 +83,7 @@ public class SampleLibraryTest {
             "Did-not-finish books are not completed");
     }
 
+    /** Ensures completing one sample library cannot mutate another or the empty constructor. */
     @Test
     public void testSamplesAreIndependentAndBaseLibraryStaysEmpty() {
         Library first = SampleLibrary.create();
@@ -94,10 +102,21 @@ public class SampleLibraryTest {
         assertNull(empty.peekToConsume());
     }
 
+    /**
+     * Counts media instances of one supported model class.
+     * @param items the collection to count
+     * @param type the model class to include
+     * @return the number of matching items
+     */
     private static long count(List<Media> items, Class<? extends Media> type) {
         return items.stream().filter(type::isInstance).count();
     }
 
+    /**
+     * Removes the planned stack into a list so tests can inspect consumption order.
+     * @param library the disposable test library to consume
+     * @return all formerly planned items in pop order
+     */
     private static List<Media> drainPlanned(Library library) {
         List<Media> result = new ArrayList<>();
         Media next;

@@ -5,10 +5,15 @@ import java.util.Locale;
 
 /** Stores the shared details of a media item. */
 public abstract class Media implements Rateable {
+    /** The immutable title used with the media type to identify this item. */
     private final String title;
+    /** The immutable genre used for display and sorting. */
     private final String genre;
+    /** The positive release year supplied for this edition or title. */
     private final int releaseYear;
+    /** A rating between zero and five, or NaN when no rating was provided. */
     private double rating;
+    /** The current Not Started, In Progress, or Completed state. */
     private String status;
 
     /**
@@ -40,6 +45,22 @@ public abstract class Media implements Rateable {
         this.releaseYear = releaseYear;
         this.rating = rating;
         this.status = status;
+    }
+
+    /**
+     * Returns the title entered for this item.
+     * @return the media title
+     */
+    public String getTitle() {
+        return title;
+    }
+
+    /**
+     * Returns the type name used by the library's hash index.
+     * @return Book, Movie, or TVShow for the supported media classes
+     */
+    public String getType() {
+        return getClass().getSimpleName();
     }
 
     /** Marks the item as in progress. */

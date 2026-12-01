@@ -3,7 +3,9 @@ package model;
 /** Stores a book and its author and page count. */
 public class Book extends Media {
 
+    /** The author credited for this book. */
     private final String author;
+    /** The positive page count for the selected edition. */
     private final int pageCount;
 
     /**

@@ -14,8 +14,14 @@ import service.SampleLibrary;
 
 /** Opens the JavaFX media tracker with one shared library. */
 public class MediaTrackerApp extends Application {
+    /** The completed collection view refreshed after library changes. */
     private LibraryView libraryView;
+    /** The planned collection view refreshed after library changes. */
     private WatchlistView watchlistView;
+
+    /** Creates the application instance that the JavaFX launcher initializes. */
+    public MediaTrackerApp() {
+    }
 
     /** Creates the application window on the JavaFX application thread. */
     @Override
@@ -28,7 +34,12 @@ public class MediaTrackerApp extends Application {
         stage.show();
     }
 
-    /** Creates the views and loads CSS from the classpath. */
+    /**
+     * Creates the three views around one library and loads the classpath stylesheet.
+     * @param library the library shared by all views
+     * @return the styled application scene
+     * @throws IllegalStateException if the build has not copied the stylesheet
+     */
     public Scene createScene(Library library) {
         libraryView = new LibraryView(library);
         watchlistView = new WatchlistView(library, this::refresh);
@@ -62,7 +73,10 @@ public class MediaTrackerApp extends Application {
         watchlistView.refresh();
     }
 
-    /** Starts JavaFX. The regular project entry point is mediaTracker.Main. */
+    /**
+     * Starts JavaFX from the regular launcher or directly from this class.
+     * @param args application options, including --empty to omit the sample library
+     */
     public static void main(String[] args) {
         launch(args);
     }

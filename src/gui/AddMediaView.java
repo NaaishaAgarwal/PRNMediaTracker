@@ -20,22 +20,38 @@ import service.Library;
 
 /** Adds books, movies, and TV shows to the shared library. */
 public final class AddMediaView extends BorderPane {
+    /** The kind of media used to choose the author, director, or creator inputs. */
     private final ComboBox<String> type = new ComboBox<>(
         FXCollections.observableArrayList("Book", "Movie", "TVShow"));
+    /** Whether a successful addition goes to Planned or Completed. */
     private final ComboBox<String> destination = new ComboBox<>(
         FXCollections.observableArrayList("Planned", "Completed"));
+    /** The title entered by the user. */
     private final TextField title = new TextField();
+    /** The genre entered by the user. */
     private final TextField genre = new TextField();
+    /** The positive release year entered as text. */
     private final TextField year = new TextField();
+    /** The optional rating; blank input means unrated. */
     private final TextField rating = new TextField();
+    /** The author, director, or show creator for the selected type. */
     private final TextField creator = new TextField();
+    /** The page count, running time, or season count for the selected type. */
     private final TextField length = new TextField();
+    /** The total episode count, enabled only for TV shows. */
     private final TextField episodes = new TextField();
+    /** The accessible label whose wording follows the selected media type. */
     private final Label creatorLabel = new Label("Author:");
+    /** The label that identifies the type-specific positive count. */
     private final Label lengthLabel = new Label("Pages:");
+    /** Validation, duplicate, or successful-addition feedback. */
     private final Label message = new Label(" ");
 
-    /** Creates the form; onChange refreshes the other views after an addition. */
+    /**
+     * Creates inputs for each supported media type and destination.
+     * @param library the shared library that receives valid additions
+     * @param onChange refreshes the other views after a successful addition
+     */
     public AddMediaView(Library library, Runnable onChange) {
         getStyleClass().add("view");
         type.setValue("Book");
@@ -90,7 +106,14 @@ public final class AddMediaView extends BorderPane {
         updateFields();
     }
 
-    /** Associates each label with its input for keyboard and screen reader use. */
+    /**
+     * Associates a label and input and places them on one form row.
+     * @param form the grid that contains the inputs
+     * @param row the zero-based row to fill
+     * @param label the accessible input label
+     * @param field the input control
+     * @param id the control's stable scene lookup identifier
+     */
     private void addField(GridPane form, int row, Label label, Node field, String id) {
         label.setLabelFor(field);
         field.setId(id);
@@ -107,7 +130,11 @@ public final class AddMediaView extends BorderPane {
         episodes.setDisable(!"TVShow".equals(selected));
     }
 
-    /** Creates media from the form, leaving model validation in the model classes. */
+    /**
+     * Reads and validates the form before constructing the selected media type.
+     * @return a new, not-started item with the entered rating and details
+     * @throws IllegalArgumentException if any required detail or number is invalid
+     */
     private Media createMedia() {
         String name = title.getText().trim();
         String category = genre.getText().trim();
@@ -136,7 +163,13 @@ public final class AddMediaView extends BorderPane {
         }
     }
 
-    /** Gives a readable error for missing, fractional, or invalid integer input. */
+    /**
+     * Reads a positive integer with a field-specific validation message.
+     * @param field the input containing a whole number
+     * @param name the field name used in error messages
+     * @return the parsed positive integer
+     * @throws IllegalArgumentException if the input is missing, nonpositive, fractional, or too large
+     */
     private int positiveInteger(TextField field, String name) {
         try {
             int value = Integer.parseInt(field.getText().trim());

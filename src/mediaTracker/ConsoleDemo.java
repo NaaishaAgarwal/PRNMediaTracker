@@ -7,6 +7,10 @@ import model.Media;
 /** Demonstrates media operations in the console. */
 public class ConsoleDemo {
 
+    /** Prevents construction of the console demonstration's utility class. */
+    private ConsoleDemo() {
+    }
+
     /**
      * Runs the media demonstration.
      * @param args the command-line arguments

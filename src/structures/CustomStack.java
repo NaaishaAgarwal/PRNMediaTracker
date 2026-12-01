@@ -1,6 +1,8 @@
 package structures;
 import java.util.Objects;
 import java.util.NoSuchElementException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Stores items in last-in, first-out order.
@@ -13,7 +15,9 @@ public class CustomStack<T> {
      * @param <T> the item type
      */
     private static class Node<T> {
+        /** The item stored in this node; null items are permitted. */
         private T data;
+        /** The next node toward the bottom of the stack. */
         private Node<T> next;
 
         /**
@@ -27,7 +31,9 @@ public class CustomStack<T> {
         }
     }
 
+    /** The next node to pop, or null when the stack is empty. */
     private Node<T> top;
+    /** The number of stored nodes, including nodes with null items. */
     private int size;
 
     /** Creates an empty stack. */
@@ -106,5 +112,19 @@ public class CustomStack<T> {
         }
 
         return false;
+    }
+
+    /**
+     * Copies the stack without popping or rearranging its nodes.
+     * @return a new list ordered from the top of the stack to the bottom
+     */
+    public List<T> toList() {
+        List<T> items = new ArrayList<>();
+        Node<T> current = top;
+        while (current != null) {
+            items.add(current.data);
+            current = current.next;
+        }
+        return items;
     }
 }

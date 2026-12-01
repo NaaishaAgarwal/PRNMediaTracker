@@ -5,7 +5,9 @@ import model.Media;
 
 /** Stores media in chained buckets by type and title. */
 public class MediaHashMap {
+    /** The fixed number of buckets used by the chained hash table. */
     private static final int BUCKET_COUNT = 16;
+    /** Collision chains containing media with the same bucket index. */
     private final ArrayList<ArrayList<Media>> buckets;
 
     /** Creates an empty hash map. */

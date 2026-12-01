@@ -14,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests completed media, planned media, and library queries. */
 public class LibraryTest {
+    /** Creates a test instance for library invariants, searching, and sorting. */
+    public LibraryTest() {
+    }
+
     /** Tests an empty library and its iterator. */
     @Test
     public void testEmptyLibrary() {
@@ -113,19 +117,48 @@ public class LibraryTest {
         assertEquals(List.of(second, first), library.listFinished());
     }
 
-    /** Tests retaining the top item when completion is rejected. */
+    /** Rejects a completed duplicate without changing the existing planned item. */
     @Test
-    public void testFailedCompletionKeepsTop() {
+    public void testCrossCollectionDuplicates() {
         Library library = new Library();
         Book planned = new Book("Title", "Fantasy", 2020, "Author", 100);
         Book completed = new Book("TITLE", "Fantasy", 2020, "Author", 100);
         library.addToConsume(planned);
-        library.addFinished(completed);
+        assertFalse(library.addFinished(completed));
+        assertFalse(library.addFinished(planned));
 
-        assertNull(library.finishFirstToConsume());
         assertSame(planned, library.peekToConsume());
         assertTrue(planned.isNotStarted());
-        assertEquals(List.of(completed), library.listFinished());
+        assertTrue(completed.isNotStarted());
+        assertTrue(library.listFinished().isEmpty());
+        assertSame(planned, library.finishFirstToConsume());
+        assertNull(library.peekToConsume());
+        assertEquals(List.of(planned), library.listFinished());
+        assertNull(library.addToConsume(completed));
+        assertFalse(library.addFinished(completed));
+    }
+
+    /** A duplicate below the top is rejected; snapshots cannot mutate stack order. */
+    @Test
+    public void testPlannedSnapshotAndBuriedDuplicate() {
+        Library library = new Library();
+        Book first = new Book("First", "Fiction", 2020, "Author", 100);
+        Movie top = new Movie("Top", "Drama", 2021, 4, "Not Started", "Director", 90);
+        assertTrue(library.listToConsume().isEmpty());
+        library.addToConsume(first);
+        library.addToConsume(top);
+        List<Media> snapshot = library.listToConsume();
+        assertEquals(List.of(top, first), snapshot);
+        snapshot.clear();
+        assertEquals(List.of(top, first), library.listToConsume());
+        Book duplicate = new Book("FIRST", "Fiction", 2020, "Author", 100);
+        assertFalse(library.addFinished(duplicate));
+        assertTrue(duplicate.isNotStarted());
+        assertSame(top, library.finishFirstToConsume());
+        assertEquals(List.of(first), library.listToConsume());
+        assertTrue(library.addFinished(new Movie("FIRST", "Drama", 2020,
+            Double.NaN, "Not Started", "Director", 90)), "Same title with a different type is allowed");
+        assertEquals(List.of(first), library.listToConsume());
     }
 
     /** Tests all six sorting methods without changing insertion order. */

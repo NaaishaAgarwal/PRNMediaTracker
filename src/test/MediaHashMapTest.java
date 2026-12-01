@@ -9,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests hashed media insertion and lookup. */
 public class MediaHashMapTest {
+    /** Creates a test instance for hashed identity and collision behavior. */
+    public MediaHashMapTest() {
+    }
+
 
     /** Tests identity lookup using a separate media object. */
     @Test

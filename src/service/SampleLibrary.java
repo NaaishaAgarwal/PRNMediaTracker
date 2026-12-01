@@ -8,10 +8,14 @@ import model.TVShow;
 
 /** Personal examples selected from Goodreads and Netflix exports. See docs/SAMPLE_DATA.md. */
 public final class SampleLibrary {
+    /** Prevents instantiation of the sample-library factory. */
     private SampleLibrary() {
     }
 
-    /** Creates a fresh library with 50 completed items and 25 planned items. */
+    /**
+     * Creates fresh media instances from the selected Goodreads and Netflix examples.
+     * @return an independent library with 50 completed and 25 planned items
+     */
     public static Library create() {
         Library library = new Library();
         List<Media> completed = List.of(

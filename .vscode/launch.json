@@ -9,7 +9,7 @@
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "Build JavaFX",
             "classPaths": ["${workspaceFolder}/out"],
-            "vmArgs": "--module-path \"${env:HOME}/JavaLibraries/javafx-sdk-27.0.1.1/lib\" --add-modules javafx.controls --enable-native-access=javafx.graphics"
+            "vmArgs": "--module-path \"${workspaceFolder}/build/javafx\" --add-modules javafx.controls --enable-native-access=javafx.graphics"
         }
     ]
 }

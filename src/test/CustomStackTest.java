@@ -8,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests stack operations and item lookup. */
 public class CustomStackTest {
+    /** Creates a test instance for stack ordering, snapshots, and empty operations. */
+    public CustomStackTest() {
+    }
+
 
     /** Tests null-safe value equality without changing the stack. */
     @Test
@@ -149,5 +153,22 @@ public class CustomStackTest {
         stack.pop();
 
         assertFalse(stack.contains("Fourth Wing"));
+    }
+
+    /** Copies top-to-bottom order, including null, without exposing the stack's nodes. */
+    @Test
+    public void testSnapshotOrderAndIndependence() {
+        CustomStack<String> stack = new CustomStack<>();
+        assertTrue(stack.toList().isEmpty());
+        stack.push("Bottom");
+        stack.push(null);
+        stack.push("Top");
+        java.util.List<String> copy = stack.toList();
+        assertEquals(java.util.Arrays.asList("Top", null, "Bottom"), copy);
+        copy.clear();
+        assertEquals(3, stack.size());
+        assertEquals("Top", stack.pop());
+        assertNull(stack.pop());
+        assertEquals("Bottom", stack.pop());
     }
 }

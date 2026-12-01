@@ -22,7 +22,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import model.Book;
+import model.Media;
 import model.Movie;
+import model.TVShow;
+import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -32,7 +35,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Exercises JavaFX controls and the real application's shared-library wiring. */
 public class GuiIntegrationTest {
-    /** Starts the toolkit once. These tests need a desktop display. */
+    /** Creates a test instance; the shared JavaFX toolkit is started by BeforeAll. */
+    public GuiIntegrationTest() {
+    }
+
+    /**
+     * Starts the toolkit once. These tests need a desktop display.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @BeforeAll
     public static void startJavaFx() throws Exception {
         CountDownLatch ready = new CountDownLatch(1);
@@ -49,7 +59,10 @@ public class GuiIntegrationTest {
         Platform.exit();
     }
 
-    /** Adds every media type and checks updates through the actual app callbacks. */
+    /**
+     * Adds every media type and checks updates through the actual app callbacks.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
     public void testSharedLibrary() throws Exception {
         onFxThread(() -> {
@@ -84,7 +97,10 @@ public class GuiIntegrationTest {
         });
     }
 
-    /** Checks completed additions, duplicates, and validation feedback. */
+    /**
+     * Checks completed additions, duplicates, and validation feedback.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
     public void testCompletedForm() throws Exception {
         onFxThread(() -> {
@@ -111,7 +127,10 @@ public class GuiIntegrationTest {
         });
     }
 
-    /** Invalid numeric input never modifies either collection. */
+    /**
+     * Invalid numeric input never modifies either collection.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
     public void testInvalidNumbersAndOptionalRating() throws Exception {
         onFxThread(() -> {
@@ -144,7 +163,10 @@ public class GuiIntegrationTest {
         });
     }
 
-    /** Checks dynamic labels, disabled episode input, and TV episode validation. */
+    /**
+     * Checks dynamic labels, disabled episode input, and TV episode validation.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
     public void testTypeSpecificFields() throws Exception {
         onFxThread(() -> {
@@ -171,7 +193,10 @@ public class GuiIntegrationTest {
         });
     }
 
-    /** Searches by button and Enter and checks all six sort choices. */
+    /**
+     * Searches by button and Enter and checks all six sort choices.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
     public void testSearchAndSorting() throws Exception {
         onFxThread(() -> {
@@ -199,7 +224,10 @@ public class GuiIntegrationTest {
         });
     }
 
-    /** Empty planned actions are disabled and become disabled again after removal. */
+    /**
+     * Empty planned actions are disabled and become disabled again after removal.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
     public void testEmptyPlannedView() throws Exception {
         onFxThread(() -> {
@@ -219,23 +247,172 @@ public class GuiIntegrationTest {
         });
     }
 
-    /** A failed completion keeps the planned item and displays feedback. */
+    /**
+     * The form rejects cross-collection duplicates while the completion action moves the item.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
-    public void testFailedCompletion() throws Exception {
+    public void testCrossCollectionDuplicatesAndCompletion() throws Exception {
         onFxThread(() -> {
             Fixture app = new Fixture();
             Book planned = new Book("Title", "Fiction", 2020, "Author", 100);
             app.library.addToConsume(planned);
-            app.library.addFinished(new Book("TITLE", "Fiction", 2020, "Author", 100));
             app.planned.refresh();
-            click(app.planned, "finish-next");
+            app.showTab(2);
+            fillBook(app.form, "TITLE");
+            select(app.form, "destination", "Completed");
+            click(app.form, "add-media");
             assertSame(planned, app.library.peekToConsume());
+            assertTrue(app.library.listFinished().isEmpty());
             assertFalse(planned.isCompleted());
-            assertEquals("Already in completed media.", label(app.planned, "planned-message").getText());
+            assertEquals("This media is already in the library.", label(app.form, "form-message").getText());
+            click(app.planned, "finish-next");
+            assertNull(app.library.peekToConsume());
+            assertSame(planned, app.library.findExact("Book", "Title"));
+            assertTrue(planned.isCompleted());
+            select(app.form, "destination", "Planned");
+            click(app.form, "add-media");
+            assertNull(app.library.peekToConsume());
+            assertEquals(1, app.library.listFinished().size());
         });
     }
 
-    /** Shows the real window and checks that CSS loads and changes rendered properties. */
+    /**
+     * Exact matching calls findExact rather than the partial-search tree; Show All resets it.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
+    @Test
+    public void testExactSearchAndShowAll() throws Exception {
+        onFxThread(() -> {
+            ExactLookupLibrary library = new ExactLookupLibrary();
+            library.addFinished(new Book("Twilight", "Fantasy", 2005, "Author", 100));
+            library.addFinished(new Movie("Twilight", "Fantasy", 2008, 5, "Not Started", "Director", 90));
+            library.addFinished(new Book("Twilight Saga", "Fantasy", 2009, "Author", 100));
+            library.addFinished(new TVShow("Show", "Drama", 2020, Double.NaN, "Not Started", "Creator", 1, 8));
+            LibraryView view = new LibraryView(library);
+            new Scene(view).getRoot().applyCss();
+            fill(view, "search-query", "  tWiLiGhT  ");
+            select(view, "search-mode", "Exact title");
+            library.exactCalls = 0;
+            library.partialCalls = 0;
+            click(view, "search");
+            assertEquals(3, library.exactCalls);
+            assertEquals(0, library.partialCalls);
+            assertEquals(2, text(view, "completed-results").split("\\n\\n").length);
+            assertFalse(text(view, "completed-results").contains("Twilight Saga"));
+            select(view, "search-type", "Book");
+            library.exactCalls = 0;
+            click(view, "search");
+            assertEquals(1, library.exactCalls);
+            assertTrue(text(view, "completed-results").startsWith("BOOK"));
+            assertFalse(text(view, "completed-results").contains("MOVIE"));
+            fill(view, "search-query", "Twil");
+            click(view, "search");
+            assertEquals("No completed media found.", text(view, "completed-results"));
+            fill(view, "search-query", " ");
+            library.exactCalls = 0;
+            click(view, "search");
+            assertEquals("Enter a title for exact search.", text(view, "completed-results"));
+            assertEquals(0, library.exactCalls);
+            select(view, "sort-order", "Rating");
+            click(view, "show-all");
+            assertEquals("", field(view, "search-query").getText());
+            assertEquals("Contains", ((ComboBox<?>) find(view, "search-mode")).getValue());
+            assertEquals("All types", ((ComboBox<?>) find(view, "search-type")).getValue());
+            assertEquals("Rating", ((ComboBox<?>) find(view, "sort-order")).getValue());
+            assertEquals(4, text(view, "completed-results").split("\\n\\n").length);
+            assertTrue(text(view, "completed-results").startsWith("MOVIE"));
+            select(view, "search-mode", "Exact title");
+            select(view, "search-type", "TV Show");
+            fill(view, "search-query", "show");
+            click(view, "search");
+            assertTrue(text(view, "completed-results").startsWith("TV SHOW"));
+        });
+    }
+
+    /**
+     * Filters every planned type without changing the stack or targeting a hidden filtered item.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
+    @Test
+    public void testPlannedListAndFilters() throws Exception {
+        onFxThread(() -> {
+            Fixture app = new Fixture();
+            Book book = new Book("First book", "Fiction", 2020, "Author", 100);
+            Movie movie = new Movie("Next movie", "Drama", 2021, 4, "Not Started", "Director", 90);
+            TVShow show = new TVShow("Top show", "Drama", 2022, Double.NaN, "Not Started", "Creator", 1, 8);
+            app.library.addToConsume(book);
+            app.library.addToConsume(movie);
+            app.library.addToConsume(show);
+            app.showTab(1);
+            app.planned.refresh();
+            String all = text(app.planned, "planned-results");
+            assertTrue(all.indexOf("Top show") < all.indexOf("Next movie"));
+            assertTrue(all.indexOf("Next movie") < all.indexOf("First book"));
+            String[] types = {"Book", "Movie", "TV Show"};
+            String[] titles = {"First book", "Next movie", "Top show"};
+            for (int i = 0; i < types.length; i++) {
+                select(app.planned, "planned-type", types[i]);
+                assertTrue(text(app.planned, "planned-results").contains(titles[i]));
+                assertEquals(1, text(app.planned, "planned-results").split("\\n\\n").length);
+                assertEquals("1 of 3 items", label(app.planned, "planned-count").getText());
+                assertEquals(List.of(show, movie, book), app.library.listToConsume());
+            }
+            select(app.planned, "planned-type", "Book");
+            assertTrue(text(app.planned, "next-planned").contains("Top show"));
+            click(app.planned, "finish-next");
+            assertSame(show, app.library.findExact("TVShow", "Top show"));
+            assertEquals(List.of(movie, book), app.library.listToConsume());
+            assertEquals("1 of 2 items", label(app.planned, "planned-count").getText());
+            select(app.planned, "planned-type", "TV Show");
+            assertEquals("No planned media found.", text(app.planned, "planned-results"));
+            assertEquals("0 of 2 items", label(app.planned, "planned-count").getText());
+            select(app.planned, "planned-type", "All types");
+            assertEquals(2, text(app.planned, "planned-results").split("\\n\\n").length);
+            click(app.planned, "remove-next");
+            assertFalse(text(app.planned, "planned-results").contains("Next movie"));
+        });
+    }
+
+    /** Counts which library search API the completed view invokes. */
+    private static final class ExactLookupLibrary extends Library {
+        /** The number of calls to the instrumented exact lookup. */
+        private int exactCalls;
+        /** The number of calls to the instrumented partial search. */
+        private int partialCalls;
+
+        /** Creates an empty library with zero search calls. */
+        private ExactLookupLibrary() {
+        }
+
+        /**
+         * Counts a hash lookup before using the real library implementation.
+         * @param type the canonical media type
+         * @param title the full title
+         * @return the item found by the hash index, or null
+         */
+        @Override
+        public Media findExact(String type, String title) {
+            exactCalls++;
+            return super.findExact(type, title);
+        }
+
+        /**
+         * Counts a partial search before using the real title tree.
+         * @param query the title fragment
+         * @return the matching completed items
+         */
+        @Override
+        public List<Media> searchTitles(String query) {
+            partialCalls++;
+            return super.searchTitles(query);
+        }
+    }
+
+    /**
+     * Shows the real window and checks that CSS loads and changes rendered properties.
+     * @throws Exception if JavaFX startup or the queued action fails or times out
+     */
     @Test
     public void testWindowAndStylesheet() throws Exception {
         onFxThread(() -> {
@@ -272,7 +449,11 @@ public class GuiIntegrationTest {
         });
     }
 
-    /** Runs each test's controls and assertions on the JavaFX application thread. */
+    /**
+     * Runs assertions on the JavaFX thread and propagates failures to JUnit.
+     * @param action the assertions and control interactions to execute
+     * @throws Exception if the action fails or does not finish within fifteen seconds
+     */
     private static void onFxThread(Runnable action) throws Exception {
         FutureTask<Void> task = new FutureTask<>(action, null);
         Platform.runLater(task);
@@ -281,13 +462,27 @@ public class GuiIntegrationTest {
 
     /** Uses the real scene and callbacks rather than replacing the app's wiring. */
     private static final class Fixture {
+        /** The empty library shared by this fixture's real application views. */
         private final Library library = new Library();
+        /** The real scene created with the fixture's empty library. */
         private final Scene scene = new MediaTrackerApp().createScene(library);
+        /** The tab pane that owns all three fixture views. */
         private final TabPane tabs = (TabPane) scene.lookup("#media-tabs");
+        /** The completed tab extracted from the real application scene. */
         private final LibraryView completed = (LibraryView) tabs.getTabs().get(0).getContent();
+        /** The planned tab extracted from the real application scene. */
         private final WatchlistView planned = (WatchlistView) tabs.getTabs().get(1).getContent();
+        /** The add-media tab whose callbacks refresh the shared views. */
         private final AddMediaView form = (AddMediaView) tabs.getTabs().get(2).getContent();
 
+        /** Creates the fixture after its shared library and views have been initialized. */
+        private Fixture() {
+        }
+
+        /**
+         * Selects a tab and installs its control skins before assertions inspect it.
+         * @param index the zero-based tab index
+         */
         private void showTab(int index) {
             tabs.getSelectionModel().select(index);
             scene.getRoot().applyCss();
@@ -295,6 +490,11 @@ public class GuiIntegrationTest {
         }
     }
 
+    /**
+     * Fills a minimal valid book form while preserving the other form choices.
+     * @param form the add-media view
+     * @param title the title to enter
+     */
     private static void fillBook(Parent form, String title) {
         fill(form, "title", title);
         fill(form, "genre", "Fantasy");
@@ -303,7 +503,12 @@ public class GuiIntegrationTest {
         fill(form, "length", "100");
     }
 
-    /** Looks through layout children and ScrollPane content, including inactive tabs. */
+    /**
+     * Finds a stable control identifier, including content inside an unskinned scroll pane.
+     * @param root the node whose subtree is searched
+     * @param id the exact node identifier
+     * @return the matching node, or null when absent
+     */
     private static Node find(Node root, String id) {
         if (id.equals(root.getId())) {
             return root;
@@ -325,35 +530,82 @@ public class GuiIntegrationTest {
         return null;
     }
 
+    /**
+     * Gets a required text field by its scene identifier.
+     * @param view the containing view
+     * @param id the text field identifier
+     * @return the text field; fails immediately when it is absent
+     */
     private static TextField field(Parent view, String id) {
         return (TextField) java.util.Objects.requireNonNull(find(view, id), id);
     }
 
+    /**
+     * Replaces a form or search field's text.
+     * @param view the containing view
+     * @param id the text field identifier
+     * @param value the replacement input
+     */
     private static void fill(Parent view, String id, String value) {
         field(view, id).setText(value);
     }
 
+    /**
+     * Chooses an existing combo-box option through its selection model.
+     * @param view the containing view
+     * @param id the combo-box identifier
+     * @param value the option to select
+     */
     private static void select(Parent view, String id, String value) {
         ComboBox<?> box = (ComboBox<?>) find(view, id);
         box.getSelectionModel().select(box.getItems().indexOf(value));
     }
 
+    /**
+     * Gets a required button by its scene identifier.
+     * @param view the containing view
+     * @param id the button identifier
+     * @return the matching button; fails immediately when it is absent
+     */
     private static Button button(Parent view, String id) {
         return (Button) java.util.Objects.requireNonNull(find(view, id), id);
     }
 
+    /**
+     * Fires the named JavaFX button without using a native mouse.
+     * @param view the containing view
+     * @param id the button identifier
+     */
     private static void click(Parent view, String id) {
         button(view, id).fire();
     }
 
+    /**
+     * Gets a required label by its scene identifier.
+     * @param view the containing view
+     * @param id the label identifier
+     * @return the matching label; fails immediately when it is absent
+     */
     private static Label label(Parent view, String id) {
         return (Label) java.util.Objects.requireNonNull(find(view, id), id);
     }
 
+    /**
+     * Reads a view's result or preview text area.
+     * @param view the containing view
+     * @param id the text-area identifier
+     * @return the current displayed text
+     */
     private static String text(Parent view, String id) {
         return ((TextArea) java.util.Objects.requireNonNull(find(view, id), id)).getText();
     }
 
+    /**
+     * Finds the accessible label associated with a form input.
+     * @param view the containing form
+     * @param id the input's identifier
+     * @return the label whose labelFor property refers to the input
+     */
     private static Label labelFor(Parent view, String id) {
         Node input = find(view, id);
         for (Node node : input.getParent().getChildrenUnmodifiable()) {

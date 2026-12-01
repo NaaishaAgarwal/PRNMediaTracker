@@ -29,8 +29,11 @@ else
 fi
 if [[ ! -f "$JAVAFX_LIB/javafx.controls.jar" ]]; then
     echo 'JavaFX SDK not found. Set JAVAFX_HOME to your extracted JavaFX SDK folder.' >&2
-    echo 'Example: export JAVAFX_HOME="$HOME/JavaLibraries/javafx-sdk-27.0.1.1"' >&2
+    echo 'Example: export JAVAFX_HOME="/path/to/javafx-sdk"' >&2
     exit 1
 fi
+
+# Resolve relative SDK locations before passing them to child scripts or the IDE link.
+JAVAFX_LIB="$(cd "$JAVAFX_LIB" && pwd -P)"
 
 export JAVAFX_HOME="$JAVAFX_LIB"
