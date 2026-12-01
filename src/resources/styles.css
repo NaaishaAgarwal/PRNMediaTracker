@@ -1,0 +1,86 @@
+/* JavaFX CSS: properties use the -fx- prefix, not browser CSS properties. */
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-background-color: #f4f6fa;
+    -fx-accent: #3559a6;
+    -fx-focus-color: #3559a6;
+    -fx-faint-focus-color: transparent;
+}
+
+.header {
+    -fx-padding: 24;
+    -fx-background-color: #24375b;
+}
+
+.heading {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.subtitle {
+    -fx-text-fill: #dce5f7;
+}
+
+.view {
+    -fx-padding: 20;
+}
+
+.toolbar {
+    -fx-padding: 0 0 16 0;
+}
+
+.actions {
+    -fx-padding: 16 0 0 0;
+}
+
+.message {
+    -fx-text-fill: #24375b;
+}
+
+.button {
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+}
+
+.primary-button {
+    -fx-background-color: #3559a6;
+    -fx-text-fill: white;
+    -fx-background-radius: 5;
+}
+
+.primary-button:hover {
+    -fx-background-color: #284581;
+}
+
+.primary-button:focused {
+    -fx-border-color: #17284c;
+    -fx-border-width: 2;
+    -fx-border-radius: 5;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+.text-field, .combo-box {
+    -fx-pref-height: 34;
+}
+
+.text-area .content {
+    -fx-padding: 12;
+    -fx-background-color: white;
+}
+
+.form-scroll, .form-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #e5eaf3;
+}
+
+.tab {
+    -fx-padding: 8 16;
+}

@@ -1,13 +1,17 @@
 package gui;
 
-import java.awt.BorderLayout;
-import java.awt.GridLayout;
-import javax.swing.JButton;
-import javax.swing.JComponent;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
+import javafx.collections.FXCollections;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 import model.Book;
 import model.Media;
 import model.Movie;
@@ -15,53 +19,65 @@ import model.TVShow;
 import service.Library;
 
 /** Adds books, movies, and TV shows to the shared library. */
-public final class AddMediaView extends JPanel {
-    private static final long serialVersionUID = 1L;
-    private final JComboBox<String> type = new JComboBox<>(new String[] {"Book", "Movie", "TVShow"});
-    private final JComboBox<String> destination = new JComboBox<>(new String[] {"Planned", "Completed"});
-    private final JTextField title = new JTextField();
-    private final JTextField genre = new JTextField();
-    private final JTextField year = new JTextField();
-    private final JTextField rating = new JTextField();
-    private final JTextField creator = new JTextField();
-    private final JTextField length = new JTextField();
-    private final JTextField episodes = new JTextField();
-    private final JLabel creatorLabel = new JLabel("Author:");
-    private final JLabel lengthLabel = new JLabel("Pages:");
-    private final JLabel message = new JLabel(" ");
+public final class AddMediaView extends BorderPane {
+    private final ComboBox<String> type = new ComboBox<>(
+        FXCollections.observableArrayList("Book", "Movie", "TVShow"));
+    private final ComboBox<String> destination = new ComboBox<>(
+        FXCollections.observableArrayList("Planned", "Completed"));
+    private final TextField title = new TextField();
+    private final TextField genre = new TextField();
+    private final TextField year = new TextField();
+    private final TextField rating = new TextField();
+    private final TextField creator = new TextField();
+    private final TextField length = new TextField();
+    private final TextField episodes = new TextField();
+    private final Label creatorLabel = new Label("Author:");
+    private final Label lengthLabel = new Label("Pages:");
+    private final Label message = new Label(" ");
 
-    /**
-     * Creates the media form.
-     * @param library the shared library
-     * @param onChange refreshes the application after an addition
-     */
+    /** Creates the form; onChange refreshes the other views after an addition. */
     public AddMediaView(Library library, Runnable onChange) {
-        super(new BorderLayout());
-        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
-        addField(form, "Type:", type);
-        addField(form, "Title:", title);
-        addField(form, "Genre:", genre);
-        addField(form, "Release year:", year);
-        addField(form, "Rating (0 to 5, optional):", rating);
-        creatorLabel.setLabelFor(creator);
-        form.add(creatorLabel);
-        form.add(creator);
-        lengthLabel.setLabelFor(length);
-        form.add(lengthLabel);
-        form.add(length);
-        addField(form, "Episodes (TV shows only):", episodes);
-        addField(form, "Add to:", destination);
-        add(form, BorderLayout.CENTER);
-        JPanel controls = new JPanel();
-        JButton save = new JButton("Add media");
-        controls.add(save);
-        controls.add(message);
-        add(controls, BorderLayout.SOUTH);
-        type.addActionListener(event -> updateFields());
-        save.addActionListener(event -> {
+        getStyleClass().add("view");
+        type.setValue("Book");
+        destination.setValue("Planned");
+        GridPane form = new GridPane();
+        form.setHgap(16);
+        form.setVgap(12);
+        ColumnConstraints labels = new ColumnConstraints();
+        ColumnConstraints fields = new ColumnConstraints();
+        fields.setHgrow(Priority.ALWAYS);
+        form.getColumnConstraints().addAll(labels, fields);
+        addField(form, 0, new Label("Type:"), type, "media-type");
+        addField(form, 1, new Label("Title:"), title, "title");
+        addField(form, 2, new Label("Genre:"), genre, "genre");
+        addField(form, 3, new Label("Release year:"), year, "year");
+        addField(form, 4, new Label("Rating (0 to 5, optional):"), rating, "rating");
+        addField(form, 5, creatorLabel, creator, "creator");
+        addField(form, 6, lengthLabel, length, "length");
+        addField(form, 7, new Label("Episodes (TV shows only):"), episodes, "episodes");
+        addField(form, 8, new Label("Add to:"), destination, "destination");
+        type.setMaxWidth(Double.MAX_VALUE);
+        destination.setMaxWidth(Double.MAX_VALUE);
+        rating.setPromptText("Leave blank for unrated");
+        ScrollPane scroll = new ScrollPane(form);
+        scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("form-scroll");
+        setCenter(scroll);
+
+        Button save = new Button("Add media");
+        save.setId("add-media");
+        save.getStyleClass().add("primary-button");
+        message.setId("form-message");
+        message.setWrapText(true);
+        message.getStyleClass().add("message");
+        VBox controls = new VBox(10, save, message);
+        controls.getStyleClass().add("actions");
+        setBottom(controls);
+        type.valueProperty().addListener((observable, previous, current) -> updateFields());
+        save.setOnAction(event -> {
             try {
                 Media item = createMedia();
-                boolean added = destination.getSelectedIndex() == 1
+                boolean added = "Completed".equals(destination.getValue())
                     ? library.addFinished(item) : library.addToConsume(item) != null;
                 if (added) {
                     onChange.run();
@@ -74,47 +90,62 @@ public final class AddMediaView extends JPanel {
         updateFields();
     }
 
-    /**
-     * Adds a labeled field to the form.
-     * @param form the form panel
-     * @param text the label text
-     * @param field the input field
-     */
-    private void addField(JPanel form, String text, JComponent field) {
-        JLabel label = new JLabel(text);
+    /** Associates each label with its input for keyboard and screen reader use. */
+    private void addField(GridPane form, int row, Label label, Node field, String id) {
         label.setLabelFor(field);
-        form.add(label);
-        form.add(field);
+        field.setId(id);
+        form.addRow(row, label, field);
     }
 
-    /** Updates labels for the selected media type. */
+    /** Updates the type-specific labels and episode input. */
     private void updateFields() {
-        int selected = type.getSelectedIndex();
-        creatorLabel.setText(selected == 0 ? "Author:" : selected == 1 ? "Director:" : "Creator:");
-        lengthLabel.setText(selected == 0 ? "Pages:" : selected == 1 ? "Duration (minutes):" : "Seasons:");
-        episodes.setEnabled(selected == 2);
+        String selected = type.getValue();
+        creatorLabel.setText("Book".equals(selected) ? "Author:"
+            : "Movie".equals(selected) ? "Director:" : "Creator:");
+        lengthLabel.setText("Book".equals(selected) ? "Pages:"
+            : "Movie".equals(selected) ? "Duration (minutes):" : "Seasons:");
+        episodes.setDisable(!"TVShow".equals(selected));
     }
 
-    /**
-     * Creates media from the form fields.
-     * @return the new media item
-     * @throws IllegalArgumentException if a field is invalid
-     */
+    /** Creates media from the form, leaving model validation in the model classes. */
     private Media createMedia() {
         String name = title.getText().trim();
         String category = genre.getText().trim();
-        int releaseYear = Integer.parseInt(year.getText().trim());
-        double stars = rating.getText().isBlank() ? Double.NaN : Double.parseDouble(rating.getText().trim());
+        int releaseYear = positiveInteger(year, "Release year");
+        double stars = Double.NaN;
+        if (!rating.getText().isBlank()) {
+            try {
+                stars = Double.parseDouble(rating.getText().trim());
+            } catch (NumberFormatException exception) {
+                throw new IllegalArgumentException("Rating must be a number from 0 to 5.");
+            }
+            if (!Double.isFinite(stars) || stars < 0 || stars > 5) {
+                throw new IllegalArgumentException("Rating must be a number from 0 to 5.");
+            }
+        }
         String person = creator.getText().trim();
-        int amount = Integer.parseInt(length.getText().trim());
-        switch (type.getSelectedIndex()) {
-            case 0:
+        int amount = positiveInteger(length, lengthLabel.getText().replace(":", ""));
+        switch (type.getValue()) {
+            case "Book":
                 return new Book(name, category, releaseYear, stars, "Not Started", person, amount);
-            case 1:
+            case "Movie":
                 return new Movie(name, category, releaseYear, stars, "Not Started", person, amount);
             default:
                 return new TVShow(name, category, releaseYear, stars, "Not Started", person,
-                    amount, Integer.parseInt(episodes.getText().trim()));
+                    amount, positiveInteger(episodes, "Episodes"));
         }
+    }
+
+    /** Gives a readable error for missing, fractional, or invalid integer input. */
+    private int positiveInteger(TextField field, String name) {
+        try {
+            int value = Integer.parseInt(field.getText().trim());
+            if (value > 0) {
+                return value;
+            }
+        } catch (NumberFormatException exception) {
+            // Use the same message for missing, nonnumeric, and out-of-range input.
+        }
+        throw new IllegalArgumentException(name + " must be a positive whole number.");
     }
 }

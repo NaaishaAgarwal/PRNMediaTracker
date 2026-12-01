@@ -3,10 +3,13 @@
     "configurations": [
         {
             "type": "java",
-            "name": "MediaTrackerApp",
+            "name": "Run Media Tracker (JavaFX)",
             "request": "launch",
-            "mainClass": "CounterApp",
-            "vmArgs": "--module-path /Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib --add-modules javafx.controls --enable-native-access=javafx.graphics"
+            "mainClass": "mediaTracker.Main",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build JavaFX",
+            "classPaths": ["${workspaceFolder}/out"],
+            "vmArgs": "--module-path \"${env:HOME}/JavaLibraries/javafx-sdk-27.0.1.1/lib\" --add-modules javafx.controls --enable-native-access=javafx.graphics"
         }
     ]
 }

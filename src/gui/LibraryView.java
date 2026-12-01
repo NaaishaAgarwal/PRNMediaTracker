@@ -1,66 +1,68 @@
 package gui;
 
-import java.awt.BorderLayout;
 import java.util.List;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
+import java.util.stream.Collectors;
+import javafx.collections.FXCollections;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import model.Media;
 import service.Library;
 
 /** Displays and searches sorted completed media. */
-public final class LibraryView extends JPanel {
-    private static final long serialVersionUID = 1L;
-    private final transient Library library;
-    private final JTextField query = new JTextField(15);
-    private final JComboBox<String> sort = new JComboBox<>(
-        new String[] {"Title", "Genre", "Year", "Status", "Type", "Rating"});
-    private final JTextArea results = new JTextArea();
+public final class LibraryView extends BorderPane {
+    private final Library library;
+    private final TextField query = new TextField();
+    private final ComboBox<String> sort = new ComboBox<>(FXCollections.observableArrayList(
+        "Title", "Genre", "Year", "Status", "Type", "Rating"));
+    private final TextArea results = new TextArea();
 
-    /**
-     * Creates the completed media view.
-     * @param library the shared library
-     */
+    /** Creates the completed media view. */
     public LibraryView(Library library) {
-        super(new BorderLayout());
         this.library = library;
-        JPanel controls = new JPanel();
-        JButton search = new JButton("Search");
-        controls.add(new JLabel("Title contains:"));
-        controls.add(query);
-        controls.add(search);
-        controls.add(new JLabel("Sort by:"));
-        controls.add(sort);
-        add(controls, BorderLayout.NORTH);
+        getStyleClass().add("view");
+        query.setId("search-query");
+        query.setPromptText("All or part of a title");
+        query.setPrefColumnCount(15);
+        sort.setId("sort-order");
+        sort.setValue("Title");
+        Label searchLabel = new Label("Title contains:");
+        searchLabel.setLabelFor(query);
+        Label sortLabel = new Label("Sort by:");
+        sortLabel.setLabelFor(sort);
+        Button search = new Button("Search");
+        search.setId("search");
+        FlowPane controls = new FlowPane(10, 10, searchLabel, query, search, sortLabel, sort);
+        controls.getStyleClass().add("toolbar");
+        setTop(controls);
+        results.setId("completed-results");
         results.setEditable(false);
-        add(new JScrollPane(results), BorderLayout.CENTER);
-        search.addActionListener(event -> refresh());
-        query.addActionListener(event -> refresh());
-        sort.addActionListener(event -> refresh());
+        results.setWrapText(true);
+        setCenter(results);
+        search.setOnAction(event -> refresh());
+        query.setOnAction(event -> refresh());
+        sort.valueProperty().addListener((observable, previous, current) -> refresh());
         refresh();
     }
 
     /** Refreshes the sorted results using the current title search. */
     public void refresh() {
         List<Media> sorted;
-        switch (sort.getSelectedIndex()) {
-            case 1: sorted = library.sortByGenre(); break;
-            case 2: sorted = library.sortByYear(); break;
-            case 3: sorted = library.sortByStatus(); break;
-            case 4: sorted = library.sortByType(); break;
-            case 5: sorted = library.sortByRating(); break;
+        switch (sort.getValue()) {
+            case "Genre": sorted = library.sortByGenre(); break;
+            case "Year": sorted = library.sortByYear(); break;
+            case "Status": sorted = library.sortByStatus(); break;
+            case "Type": sorted = library.sortByType(); break;
+            case "Rating": sorted = library.sortByRating(); break;
             default: sorted = library.sortByTitle(); break;
         }
-        sorted.retainAll(library.searchTitles(query.getText()));
-        StringBuilder text = new StringBuilder();
-        for (Media item : sorted) {
-            text.append(item.displaySummary()).append("\n\n");
-        }
-        results.setText(text.length() == 0 ? "No completed media found." : text.toString());
-        results.setCaretPosition(0);
+        sorted.retainAll(library.searchTitles(query.getText().trim()));
+        String text = sorted.stream().map(Media::displaySummary).collect(Collectors.joining("\n\n"));
+        results.setText(text.isEmpty() ? "No completed media found." : text);
+        results.positionCaret(0);
     }
 }

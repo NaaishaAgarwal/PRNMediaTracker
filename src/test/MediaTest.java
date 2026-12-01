@@ -173,4 +173,19 @@ public class MediaTest {
         assertTrue(show.hasFinishedAllEpisodes());
         assertThrows(IllegalStateException.class, show::watchEpisode);
     }
+
+    /** Completing a show from the GUI must also complete its episode count. */
+    @Test
+    public void testCompletedShowEpisodes() {
+        TVShow show = new TVShow("Show", "Drama", 2020, Double.NaN, "Not Started", "Creator", 1, 10);
+        show.watchEpisode();
+        show.finish();
+        assertTrue(show.hasFinishedAllEpisodes());
+        assertTrue(show.displaySummary().contains("Episodes watched: 10/10"));
+        assertThrows(IllegalStateException.class, show::watchEpisode);
+
+        TVShow completed = new TVShow("Other", "Drama", 2020, 5, "Completed", "Creator", 2, 20);
+        assertTrue(completed.hasFinishedAllEpisodes());
+        assertThrows(IllegalStateException.class, completed::watchEpisode);
+    }
 }

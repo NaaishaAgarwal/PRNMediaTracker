@@ -44,7 +44,14 @@ public class TVShow extends Media {
         this.creator = creator;
         this.totalSeasons = totalSeasons;
         this.totalEpisodes = totalEpisodes;
-        this.episodesWatched = 0;
+        this.episodesWatched = "Completed".equals(status) ? totalEpisodes : 0;
+    }
+
+    /** Marks the show completed and records that all its episodes were watched. */
+    @Override
+    public void finish() {
+        super.finish();
+        episodesWatched = totalEpisodes;
     }
 
     /**

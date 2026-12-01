@@ -1,0 +1,20 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build JavaFX",
+            "type": "process",
+            "command": "${workspaceFolder}/build.sh",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$javac"]
+        },
+        {
+            "label": "Test Media Tracker",
+            "type": "process",
+            "command": "${workspaceFolder}/test.sh",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$javac"]
+        }
+    ]
+}

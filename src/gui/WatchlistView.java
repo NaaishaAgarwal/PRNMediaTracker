@@ -1,59 +1,64 @@
 package gui;
 
-import java.awt.BorderLayout;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import model.Media;
 import service.Library;
 
 /** Displays the next item in the combined planned stack. */
-public final class WatchlistView extends JPanel {
-    private static final long serialVersionUID = 1L;
-    private final transient Library library;
-    private final JTextArea next = new JTextArea();
-    private final JLabel message = new JLabel(" ");
-    private final JButton finish = new JButton("Mark completed");
-    private final JButton remove = new JButton("Remove next");
+public final class WatchlistView extends BorderPane {
+    private final Library library;
+    private final TextArea next = new TextArea();
+    private final Label message = new Label(" ");
+    private final Button finish = new Button("Mark completed");
+    private final Button remove = new Button("Remove next");
 
-    /**
-     * Creates the planned media view.
-     * @param library the shared library
-     * @param onChange refreshes the application after a change
-     */
+    /** Creates the planned media view and its completion and removal actions. */
     public WatchlistView(Library library, Runnable onChange) {
-        super(new BorderLayout());
         this.library = library;
-        add(new JLabel("Next planned item (most recently added):"), BorderLayout.NORTH);
+        getStyleClass().add("view");
+        Label heading = new Label("Next planned item (most recently added):");
+        heading.getStyleClass().add("toolbar");
+        setTop(heading);
+        next.setId("next-planned");
         next.setEditable(false);
-        add(new JScrollPane(next), BorderLayout.CENTER);
-        JPanel controls = new JPanel();
-        controls.add(finish);
-        controls.add(remove);
-        controls.add(message);
-        add(controls, BorderLayout.SOUTH);
-        finish.addActionListener(event -> {
+        next.setWrapText(true);
+        setCenter(next);
+        finish.setId("finish-next");
+        finish.getStyleClass().add("primary-button");
+        remove.setId("remove-next");
+        message.setId("planned-message");
+        message.setWrapText(true);
+        message.getStyleClass().add("message");
+        VBox controls = new VBox(10, new HBox(10, finish, remove), message);
+        controls.getStyleClass().add("actions");
+        setBottom(controls);
+        finish.setOnAction(event -> {
             Media completed = library.finishFirstToConsume();
             onChange.run();
+            refresh();
             message.setText(completed == null ? "Already in completed media." : "Completed.");
         });
-        remove.addActionListener(event -> {
+        remove.setOnAction(event -> {
             library.popToConsume();
             onChange.run();
+            refresh();
             message.setText("Removed.");
         });
         refresh();
     }
 
-    /** Refreshes the next planned item and available actions. */
+    /** Refreshes the next planned item and disables actions when the stack is empty. */
     public void refresh() {
         Media item = library.peekToConsume();
         next.setText(item == null ? "No planned media." : item.displaySummary());
-        next.setCaretPosition(0);
-        finish.setEnabled(item != null);
-        remove.setEnabled(item != null);
+        next.positionCaret(0);
+        finish.setDisable(item == null);
+        remove.setDisable(item == null);
         message.setText(" ");
     }
 }

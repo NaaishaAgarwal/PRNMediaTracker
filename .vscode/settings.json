@@ -1,18 +1,21 @@
 {
-    "java.project.sourcePaths": ["src"],
+    "java.project.sourcePaths": [
+        "src"
+    ],
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
         "lib/**/*.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx-swt.jar",
         "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.base.jar",
         "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.controls.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.fxml.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.graphics.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.media.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.swing.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.web.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/jdk.jsobject.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/jfx.incubator.input.jar",
-        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/jfx.incubator.richtext.jar"
-    ]
+        "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib/javafx.graphics.jar"
+    ],
+    "java.test.config": {
+        "name": "JavaFX tests",
+        "vmArgs": [
+            "--module-path",
+            "/Users/naaisha/JavaLibraries/javafx-sdk-27.0.1.1/lib",
+            "--add-modules=javafx.controls",
+            "--enable-native-access=javafx.graphics"
+        ]
+    }
 }
