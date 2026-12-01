@@ -1,108 +1,96 @@
 package structures;
 
 import java.util.ArrayList;
-import java.util.Locale;
 import model.Media;
 
+/** Stores media in chained buckets by type and title. */
 public class MediaHashMap {
-
     private static final int BUCKET_COUNT = 16;
     private final ArrayList<ArrayList<Media>> buckets;
 
+    /** Creates an empty hash map. */
     public MediaHashMap() {
         buckets = new ArrayList<>();
-
         for (int i = 0; i < BUCKET_COUNT; i++) {
             buckets.add(new ArrayList<>());
         }
     }
 
     /**
-     * Creates a unique key for the media item based on its type and title.
-     * The key is in the format: "type|title", where both type and title are converted to lowercase.
-     * @param type the type of the media item
-     * @param title the title of the media item
-     * @return the unique key for the media item
-     */
-    private String createKey(String type, String title) {
-        return type.toLowerCase(Locale.ROOT) + "|"
-            + title.toLowerCase(Locale.ROOT);
-    }
-
-    /**
-     * Computes the hash index for the given type and title.
-     * @param type the type of the media item
-     * @param title the title of the media item
-     * @return the hash index for the media item
+     * Finds the bucket for a type and title.
+     * @param type the media type
+     * @param title the title
+     * @return the bucket index
      */
     private int hash(String type, String title) {
-        String key = createKey(type, title);
-        return Math.floorMod(key.hashCode(), BUCKET_COUNT);
+        return Math.floorMod(Media.identityHash(type, title), BUCKET_COUNT);
     }
 
     /**
-     * Adds a media item to the hash map.
-     * @param title the title of the media item
-     * @param item the media item to add
-     * @throws IllegalArgumentException if the media item is null, the title is null or blank, or the title does not match the media item.
-     * @return true if the item was added, false if it already exists
+     * Finds the bucket for a media item.
+     * @param item the media item
+     * @return the bucket index
      */
-    public boolean put(String title, Media item) {
-        if (item == null || title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Invalid media or title");
-        }
+    private int hash(Media item) {
+        return Math.floorMod(item.hashCode(), BUCKET_COUNT);
+    }
 
-        if (!item.matchesTitle(title)) {
-            throw new IllegalArgumentException("Title does not match media");
-        }
-
-        String type = item.getClass().getSimpleName();
-
-        if (get(type, title) != null) {
+    /**
+     * Adds a media item unless it already exists.
+     * @param item the media item
+     * @return true if the item was added
+     * @throws IllegalArgumentException if the item is null
+     */
+    public boolean put(Media item) {
+        if (contains(item)) {
             return false;
         }
-
-        int index = hash(type, title);
-        buckets.get(index).add(item);
-
+        buckets.get(hash(item)).add(item);
         return true;
     }
 
-
     /**
-     * Retrieves a media item from the hash map based on its type and title.
-     * @param type the type of the media item
-     * @param title the title of the media item
-     * @throws IllegalArgumentException if the type or title is null
-     * @return the media item if found, null otherwise
+     * Finds a media item by type and exact title, ignoring case.
+     * @param type the media type
+     * @param title the title
+     * @return the matching item, or null if absent
+     * @throws IllegalArgumentException if the type or title is null or blank
      */
     public Media get(String type, String title) {
-        if (type == null || title == null) {
-            throw new IllegalArgumentException("Invalid type or title");
-        }
-
-        int index = hash(type, title);
-        ArrayList<Media> bucket = buckets.get(index);
-
-        for (Media item : bucket) {
-            String itemType = item.getClass().getSimpleName();
-
-            if (itemType.equalsIgnoreCase(type)
-                    && item.matchesTitle(title)) {
+        for (Media item : buckets.get(hash(type, title))) {
+            if (item.getClass().getSimpleName().equalsIgnoreCase(type) && item.matchesTitle(title)) {
                 return item;
             }
         }
-
         return null;
     }
 
     /**
-     * Checks if the hash map contains a media item with the specified type and title.
-     * @param type the type of the media item
-     * @param title the title of the media item
-     * @return true if the hash map contains the media item, false otherwise
+     * Checks for an item with the same type and title.
+     * @param item the media item
+     * @return true if the item exists
+     * @throws IllegalArgumentException if the item is null
+     */
+    public boolean contains(Media item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Media cannot be null.");
+        }
+        for (Media stored : buckets.get(hash(item))) {
+            if (stored.equals(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks for an item by type and title.
+     * @param type the media type
+     * @param title the title
+     * @return true if the item exists
+     * @throws IllegalArgumentException if the type or title is null or blank
      */
     public boolean contains(String type, String title) {
-    return get(type, title) != null;
-}
+        return get(type, title) != null;
+    }
 }

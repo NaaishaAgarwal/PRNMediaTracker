@@ -2,20 +2,23 @@ package structures;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import model.Media;
 
+/** Stores media in title order using a binary search tree. */
 public class MediaBST {
 
+    /** Stores a media item and its child nodes. */
     private static class Node {
 
         private final Media data;
-        private final String title;
         private Node left;
         private Node right;
 
-        private Node(String title, Media data) {
-            this.title = title;
+        /**
+         * Creates a node.
+         * @param data the media item
+         */
+        private Node(Media data) {
             this.data = data;
             this.left = null;
             this.right = null;
@@ -24,61 +27,53 @@ public class MediaBST {
 
     private Node root;
 
+    /** Creates an empty tree. */
     public MediaBST() {
         root = null;
     }
 
     /**
-     * Inserts a media item into the binary search tree.
-     * @param title the title of the media item
+     * Inserts a media item unless its type and title already exist.
      * @param item the media item to insert
-     * @throws IllegalArgumentException if the title or item is null or if the title does not match the media item or if the title is blank
+     * @throws IllegalArgumentException if the item is null
      */
-    public void insert(String title, Media item) {
-        if (item == null || title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Invalid media or title");
+    public void insert(Media item) {
+        if (item == null) {
+            throw new IllegalArgumentException("Media cannot be null");
         }
 
-        if (!item.matchesTitle(title)) {
-            throw new IllegalArgumentException("Title does not match media");
-        }
-
-        root = insertRecursive(root, title, item);
+        root = insertRecursive(root, item);
     }
 
     /**
      * Recursively inserts a media item into the binary search tree.
      * @param current the current node in the tree
-     * @param title the title of the media item
      * @param item the media item to insert
      * @return the updated node
      */
-    private Node insertRecursive(Node current, String title, Media item) {
+    private Node insertRecursive(Node current, Media item) {
         if (current == null) {
-            return new Node(title, item);
+            return new Node(item);
         }
 
         int comparison = item.compareTitleTo(current.data);
 
         if (comparison == 0) {
-            comparison = item.getClass().getSimpleName()
-                .compareToIgnoreCase(
-                    current.data.getClass().getSimpleName()
-                );
+            comparison = item.compareTypeTo(current.data);
         }
 
         if (comparison < 0) {
-            current.left = insertRecursive(current.left, title, item);
+            current.left = insertRecursive(current.left, item);
         } else if (comparison > 0) {
-            current.right = insertRecursive(current.right, title, item);
+            current.right = insertRecursive(current.right, item);
         }
 
         return current;
     }
 
     /**
-     * Returns a list of all media items in the tree, in alphabetical order.
-     * @return a list of all media items in the tree, in order
+     * Returns media in title order, breaking ties by type.
+     * @return a new list of the media items
      */
     public List<Media> inOrder() {
         List<Media> result = new ArrayList<>();
@@ -102,7 +97,7 @@ public class MediaBST {
     }
 
     /**
-     * Searches the tree for media items that match the given query with case-insensitive substring matching.
+     * Searches titles for matching text, ignoring case.
      * @param query the search query
      * @throws IllegalArgumentException if the query is null
      * @return a list of matching media items
@@ -113,7 +108,7 @@ public class MediaBST {
         }
 
         List<Media> result = new ArrayList<>();
-        searchRecursive(root, query.toLowerCase(Locale.ROOT), result);
+        searchRecursive(root, query, result);
         return result;
     }
 
@@ -129,7 +124,7 @@ public class MediaBST {
             return;
         }
 
-        if (current.title.toLowerCase(Locale.ROOT).contains(query)) {
+        if (current.data.containsTitle(query)) {
             result.add(current.data);
         }
 

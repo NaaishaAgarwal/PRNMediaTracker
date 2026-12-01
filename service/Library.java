@@ -1,22 +1,23 @@
 package service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Iterator;
-import java.util.NoSuchElementException;
-
-import model.Media;
 import interfaces.Sortable;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.NoSuchElementException;
+import model.Media;
 import structures.CustomStack;
-import structures.MediaHashMap;
 import structures.MediaBST;
+import structures.MediaHashMap;
 
+/** Manages completed media and a stack of planned media. */
 public class Library implements Sortable, Iterable<Media> {
     private final ArrayList<Media> finished;
     private final CustomStack<Media> toConsume;
     private final MediaHashMap hashIndex;
     private final MediaBST titleTree;
 
+    /** Creates an empty library. */
     public Library() {
         finished = new ArrayList<>();
         toConsume = new CustomStack<>();
@@ -24,122 +25,199 @@ public class Library implements Sortable, Iterable<Media> {
         titleTree = new MediaBST();
     }
 
-    public boolean addFinished(String title, Media m){
+    /**
+     * Adds an item to the completed collection.
+     * @param m the media item
+     * @return true if the item was added
+     * @throws IllegalArgumentException if the item is null
+     */
+    public boolean addFinished(Media m) {
         if (m == null) {
             throw new IllegalArgumentException("Media cannot be null");
         }
         if (hashIndex.contains(m)) {
-            return false; 
+            return false;
         }
         m.finish();
         finished.add(m);
-        hashIndex.put(title, m);
-        titleTree.insert(title, m);
+        hashIndex.put(m);
+        titleTree.insert(m);
         return true;
     }
 
-    public Media addToConsume(Media m){
+    /**
+     * Copies the completed collection.
+     * @return a copy of the completed collection in insertion order
+     */
+    public List<Media> listFinished() {
+        return new ArrayList<>(finished);
+    }
+
+    /**
+     * Adds an unfinished item to the planned stack.
+     * @param m the media item
+     * @return the added item, or null if completed or already present
+     * @throws IllegalArgumentException if the item is null
+     */
+    public Media addToConsume(Media m) {
         if (m == null) {
             throw new IllegalArgumentException("Media cannot be null");
         }
-        if (toConsume.contains(m)) {
-            return null; 
+        if (m.isCompleted() || hashIndex.contains(m) || toConsume.contains(m)) {
+            return null;
         }
         toConsume.push(m);
         return m;
     }
 
+    /**
+     * Returns the next planned item without removing it.
+     * @return the next planned item, or null if the stack is empty
+     */
     public Media peekToConsume() {
-        if (toConsume.isEmpty()) {
-            return null; 
-        }
-        return toConsume.peek();
+        return toConsume.isEmpty() ? null : toConsume.peek();
     }
 
-    public Media popToConsume() {why 
-        if (toConsume.isEmpty()) {
-            return null; 
+    /**
+     * Removes the next planned item.
+     * @return the removed planned item, or null if the stack is empty
+     */
+    public Media popToConsume() {
+        return toConsume.isEmpty() ? null : toConsume.pop();
+    }
+
+    /**
+     * Completes the next planned item before removing it.
+     * @return the completed top item, or null if it could not be completed
+     */
+    public Media finishFirstToConsume() {
+        if (toConsume.isEmpty() || !addFinished(toConsume.peek())) {
+            return null;
         }
         return toConsume.pop();
     }
 
-    public Media finishFirstToConsume() {
-        if (toConsume.isEmpty()) {
-            return null; 
-        }
-        Media m = toConsume.peek();
-
-        if (hashIndex.contains(m)) {
-            return null; 
-        }
-
-        toConsume.pop();
-        addFinished(m);
-
-        return m;
-    }
-
+    /**
+     * Finds completed media by type and exact title, ignoring case.
+     * @param type the media type
+     * @param title the title
+     * @return the matching item, or null if absent
+     * @throws IllegalArgumentException if the type or title is null or blank
+     */
     public Media findExact(String type, String title) {
         return hashIndex.get(type, title);
     }
 
+    /**
+     * Searches completed titles for matching text, ignoring case.
+     * @param query the search text
+     * @return the matching items
+     * @throws IllegalArgumentException if the query is null
+     */
     public List<Media> searchTitles(String query) {
         return titleTree.searchDFS(query);
     }
 
+    /**
+     * Sorts completed media by title.
+     * @return completed media in title order
+     */
     @Override
     public List<Media> sortByTitle() {
         return titleTree.inOrder();
     }
 
+    /**
+     * Sorts completed media by genre.
+     * @return completed media in genre order
+     */
     @Override
     public List<Media> sortByGenre() {
-        List<Media> sortedList = new ArrayList<>(finished);
-        sortedList.sort((m1, m2) -> m1.compareGenreTo(m2));
-        return sortedList;
+        List<Media> sorted = listFinished();
+        sorted.sort(Media::compareGenreTo);
+        return sorted;
     }
 
+    /**
+     * Sorts completed media by year.
+     * @return completed media from oldest to newest
+     */
+    @Override
     public List<Media> sortByYear() {
-        List<Media> sortedList = new ArrayList<>(finished);
-        sortedList.sort((m1, m2) -> m1.compareYearTo(m2));
-        return sortedList;
+        List<Media> sorted = listFinished();
+        sorted.sort(Media::compareYearTo);
+        return sorted;
     }
 
+    /**
+     * Sorts completed media by status.
+     * @return completed media in alphabetical status order
+     */
+    @Override
+    public List<Media> sortByStatus() {
+        List<Media> sorted = listFinished();
+        sorted.sort(Media::compareStatusTo);
+        return sorted;
+    }
+
+    /**
+     * Sorts completed media by type.
+     * @return completed media in type order
+     */
+    @Override
     public List<Media> sortByType() {
-        List<Media> sortedList = new ArrayList<>(finished);
-        sortedList.sort((m1, m2) -> m1.compareTypeTo(m2));
-        return sortedList;
+        List<Media> sorted = listFinished();
+        sorted.sort(Media::compareTypeTo);
+        return sorted;
     }
 
+    /**
+     * Sorts completed media by rating.
+     * @return completed media from highest to lowest rating, with unrated items last
+     */
     @Override
     public List<Media> sortByRating() {
-        List<Media> sortedList = new ArrayList<>(finished);
-        sortedList.sort((m1, m2) -> m2.compareRatingTo(m1));
-        return sortedList;
+        List<Media> sorted = listFinished();
+        sorted.sort((first, second) -> second.compareRatingTo(first));
+        return sorted;
     }
 
+    /** Iterates over completed media in insertion order. */
     private class LibraryIterator implements Iterator<Media> {
-        private int index = 0;
-    
+        private int index;
+
+        /** Creates an iterator at the start of the collection. */
+        private LibraryIterator() {
+            index = 0;
+        }
+
+        /**
+         * Checks whether another completed item is available.
+         * @return true if another item is available
+         */
         @Override
         public boolean hasNext() {
             return index < finished.size();
         }
-    
+
+        /**
+         * Returns the next completed item.
+         * @return the next item
+         * @throws NoSuchElementException if no items remain
+         */
         @Override
         public Media next() {
             if (!hasNext()) {
                 throw new NoSuchElementException("No more media");
             }
-    
-            Media m = finished.get(index);
-            index++;
-    
-            return m;
+            return finished.get(index++);
         }
-
     }
 
+    /**
+     * Creates an iterator over completed media.
+     * @return an iterator over completed media
+     */
     @Override
     public Iterator<Media> iterator() {
         return new LibraryIterator();

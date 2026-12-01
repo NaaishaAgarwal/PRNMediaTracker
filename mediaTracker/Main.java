@@ -4,8 +4,13 @@ import model.Movie;
 import model.TVShow;
 import model.Media;
 
+/** Demonstrates media operations in the console. */
 public class Main {
 
+    /**
+     * Runs the media demonstration.
+     * @param args the command-line arguments
+     */
     public static void main(String[] args) {
 
         System.out.println("=== MEDIA TRACKER TESTS ===");

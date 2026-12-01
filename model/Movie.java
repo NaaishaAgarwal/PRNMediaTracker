@@ -1,11 +1,23 @@
 
 package model;
 
+/** Stores a movie and its director and duration. */
 public class Movie extends Media {
 
     private final String director;
     private final int durationMinutes;
 
+    /**
+     * Creates a movie.
+     * @param title the title
+     * @param genre the genre
+     * @param releaseYear the release year
+     * @param rating the rating, or NaN if unrated
+     * @param status the consumption status
+     * @param director the director
+     * @param durationMinutes the duration in minutes
+     * @throws IllegalArgumentException if any detail is invalid
+     */
     public Movie(String title, String genre,
                  int releaseYear, double rating,
                  String status, String director,
@@ -29,15 +41,29 @@ public class Movie extends Media {
         this.durationMinutes = durationMinutes;
     }
 
+    /**
+     * Checks the director, ignoring case.
+     * @param name the director name
+     * @return true if the director matches
+     */
     public boolean directedBy(String name) {
         return name != null
             && director.equalsIgnoreCase(name);
     }
 
+    /**
+     * Checks the duration.
+     * @param minutes the number of minutes to compare
+     * @return true if the movie is longer
+     */
     public boolean isLongerThan(int minutes) {
         return durationMinutes > minutes;
     }
 
+    /**
+     * Describes the movie.
+     * @return a summary of the movie
+     */
     @Override
     public String displaySummary() {
         return "MOVIE\n"

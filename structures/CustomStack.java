@@ -1,14 +1,26 @@
 package structures;
 import java.util.Objects;
-
 import java.util.NoSuchElementException;
 
+/**
+ * Stores items in last-in, first-out order.
+ * @param <T> the item type
+ */
 public class CustomStack<T> {
 
+    /**
+     * Stores an item and the next node.
+     * @param <T> the item type
+     */
     private static class Node<T> {
         private T data;
         private Node<T> next;
 
+        /**
+         * Creates a node.
+         * @param data the item
+         * @param next the next node
+         */
         private Node(T data, Node<T> next) {
             this.data = data;
             this.next = next;
@@ -18,6 +30,7 @@ public class CustomStack<T> {
     private Node<T> top;
     private int size;
 
+    /** Creates an empty stack. */
     public CustomStack() {
         this.top = null;
         this.size = 0;
@@ -82,16 +95,16 @@ public class CustomStack<T> {
      * @return true if the stack contains the item, false otherwise
      */
     public boolean contains(T item) {
-    Node<T> current = top;
+        Node<T> current = top;
 
-    while (current != null) {
-        if (Objects.equals(current.data, item)) {
-            return true;
+        while (current != null) {
+            if (Objects.equals(current.data, item)) {
+                return true;
+            }
+
+            current = current.next;
         }
 
-        current = current.next;
+        return false;
     }
-
-    return false;
-}
 }

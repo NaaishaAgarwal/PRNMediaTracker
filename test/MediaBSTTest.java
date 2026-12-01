@@ -9,8 +9,23 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Tests tree insertion, traversal, and searching. */
 public class MediaBSTTest {
 
+    /** Tests that returned lists do not expose the tree. */
+    @Test
+    public void testResultCopies() {
+        MediaBST tree = new MediaBST();
+        Book book = new Book("Title", "Fantasy", 2020, "Author", 100);
+        tree.insert(book);
+        tree.inOrder().clear();
+        tree.searchDFS("").clear();
+
+        assertEquals(List.of(book), tree.inOrder());
+        assertEquals(List.of(book), tree.searchDFS("TITLE"));
+    }
+
+    /** Tests empty tree. */
     @Test
     public void testEmptyTree() {
         MediaBST tree = new MediaBST();
@@ -19,6 +34,7 @@ public class MediaBSTTest {
         assertTrue(tree.searchDFS("Fourth Wing").isEmpty());
     }
 
+    /** Tests single insertion. */
     @Test
     public void testSingleInsertion() {
         MediaBST tree = new MediaBST();
@@ -28,12 +44,13 @@ public class MediaBSTTest {
             "Rebecca Yarros", 528
         );
 
-        tree.insert("Fourth Wing", book);
+        tree.insert(book);
 
         assertEquals(1, tree.inOrder().size());
         assertSame(book, tree.inOrder().get(0));
     }
 
+    /** Tests in order traversal. */
     @Test
     public void testInOrderTraversal() {
         MediaBST tree = new MediaBST();
@@ -53,9 +70,9 @@ public class MediaBSTTest {
             "Lauren Roberts", 500
         );
 
-        tree.insert("Fourth Wing", book1);
-        tree.insert("Powerless", book3);
-        tree.insert("Binding 13", book2);
+        tree.insert(book1);
+        tree.insert(book3);
+        tree.insert(book2);
 
         List<Media> result = tree.inOrder();
 
@@ -65,6 +82,7 @@ public class MediaBSTTest {
         assertSame(book3, result.get(2));
     }
 
+    /** Tests duplicate insertion. */
     @Test
     public void testDuplicateInsertion() {
         MediaBST tree = new MediaBST();
@@ -79,13 +97,14 @@ public class MediaBSTTest {
             "Rebecca Yarros", 528
         );
 
-        tree.insert("Fourth Wing", book1);
-        tree.insert("FOURTH WING", book2);
+        tree.insert(book1);
+        tree.insert(book2);
 
         assertEquals(1, tree.inOrder().size());
         assertSame(book1, tree.inOrder().get(0));
     }
 
+    /** Tests same title different types. */
     @Test
     public void testSameTitleDifferentTypes() {
         MediaBST tree = new MediaBST();
@@ -101,8 +120,8 @@ public class MediaBSTTest {
             "Catherine Hardwicke", 122
         );
 
-        tree.insert("Twilight", movie);
-        tree.insert("Twilight", book);
+        tree.insert(movie);
+        tree.insert(book);
 
         List<Media> result = tree.inOrder();
 
@@ -111,6 +130,7 @@ public class MediaBSTTest {
         assertSame(movie, result.get(1));
     }
 
+    /** Tests partial title search. */
     @Test
     public void testPartialTitleSearch() {
         MediaBST tree = new MediaBST();
@@ -120,7 +140,7 @@ public class MediaBSTTest {
             "Rebecca Yarros", 528
         );
 
-        tree.insert("Fourth Wing", book);
+        tree.insert(book);
 
         List<Media> result = tree.searchDFS("Wing");
 
@@ -128,6 +148,7 @@ public class MediaBSTTest {
         assertSame(book, result.get(0));
     }
 
+    /** Tests case insensitive search. */
     @Test
     public void testCaseInsensitiveSearch() {
         MediaBST tree = new MediaBST();
@@ -137,12 +158,13 @@ public class MediaBSTTest {
             "Rebecca Yarros", 528
         );
 
-        tree.insert("Fourth Wing", book);
+        tree.insert(book);
 
         assertSame(book, tree.searchDFS("WING").get(0));
         assertSame(book, tree.searchDFS("wing").get(0));
     }
 
+    /** Tests multiple search matches. */
     @Test
     public void testMultipleSearchMatches() {
         MediaBST tree = new MediaBST();
@@ -162,9 +184,9 @@ public class MediaBSTTest {
             "Carissa Broadbent", 500
         );
 
-        tree.insert("Fourth Wing", book1);
-        tree.insert("A Court of Wings and Ruin", book2);
-        tree.insert("The Serpent and the Wings of Night", book3);
+        tree.insert(book1);
+        tree.insert(book2);
+        tree.insert(book3);
 
         List<Media> result = tree.searchDFS("wing");
 
@@ -174,6 +196,7 @@ public class MediaBSTTest {
         assertTrue(result.contains(book3));
     }
 
+    /** Tests no search matches. */
     @Test
     public void testNoSearchMatches() {
         MediaBST tree = new MediaBST();
@@ -183,11 +206,12 @@ public class MediaBSTTest {
             "Rebecca Yarros", 528
         );
 
-        tree.insert("Fourth Wing", book);
+        tree.insert(book);
 
         assertTrue(tree.searchDFS("xyz").isEmpty());
     }
 
+    /** Tests empty query. */
     @Test
     public void testEmptyQuery() {
         MediaBST tree = new MediaBST();
@@ -197,38 +221,19 @@ public class MediaBSTTest {
             "Rebecca Yarros", 528
         );
 
-        tree.insert("Fourth Wing", book);
+        tree.insert(book);
 
         assertEquals(1, tree.searchDFS("").size());
     }
 
+    /** Tests invalid input. */
     @Test
     public void testInvalidInput() {
         MediaBST tree = new MediaBST();
 
-        Book book = new Book(
-            "Fourth Wing", "Fantasy", 2023,
-            "Rebecca Yarros", 528
-        );
-
         assertThrows(
             IllegalArgumentException.class,
-            () -> tree.insert("Fourth Wing", null)
-        );
-
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> tree.insert(null, book)
-        );
-
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> tree.insert("", book)
-        );
-
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> tree.insert("Powerless", book)
+            () -> tree.insert(null)
         );
 
         assertThrows(
