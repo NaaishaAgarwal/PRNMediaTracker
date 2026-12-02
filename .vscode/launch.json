@@ -3,12 +3,21 @@
     "configurations": [
         {
             "type": "java",
+            "name": "MediaTrackerApp",
+            "request": "launch",
+            "mainClass": "gui.MediaTrackerApp",
+            "projectName": "PRNMediaTracker_dc9004e"
+        },
+        {
+            "type": "java",
             "name": "Run Media Tracker (JavaFX)",
             "request": "launch",
             "mainClass": "mediaTracker.Main",
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "Build JavaFX",
-            "classPaths": ["${workspaceFolder}/out"],
+            "classPaths": [
+                "${workspaceFolder}/out"
+            ],
             "vmArgs": "--module-path \"${workspaceFolder}/build/javafx\" --add-modules javafx.controls --enable-native-access=javafx.graphics"
         }
     ]

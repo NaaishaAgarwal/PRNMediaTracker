@@ -35,7 +35,7 @@ The application uses JavaFX for its graphical user interface and incorporates cu
 
 ### Testing
 
-JUnit tests are used to verify individual data structures, model behavior, library functionality, and GUI interactions. Tests cover insertion, retrieval, duplicate detection, hash collisions, traversal, invalid inputs, and other edge cases.
+JUnit tests are used to verify individual data structures, model behavior, and library functionality. Tests cover insertion, retrieval, duplicate detection, hash collisions, traversal, invalid inputs, and other edge cases.
 
 ### Graphical User Interface
 
@@ -106,7 +106,7 @@ Some of the main challenges we faced during development included:
 - Implemented the Completed, Planned, and Add Media views.
 - Developed the application's visual layout and styling.
 - Connected user interactions to the underlying library functionality.
-- Contributed to GUI testing and application integration.
+- Reviewed files in project to make formatting consistent for the Javadocs
 
 ## 6. Use of Artificial Intelligence
 
@@ -117,7 +117,13 @@ AI was used to:
 - Brainstorm project ideas and plan the program structure.
 - Identify potential edge cases.
 - Troubleshoot compilation errors, dependency configuration, and Git commands.
+- Write the build scripts (run.ps1, run.sh, test.ps1, test.sh, build.ps1, build.sh)
 
 ## 7. External References
 
 - [Sample Data](docs/SAMPLE_DATA.md) - Sources and descriptions of the sample books, movies, and TV shows included in the application.
+
+## 8. Run Instructions
+
+- Set JavaFX path using:  export JAVAFX_HOME="/path/to/javafx-sdk"
+- Use ./run.sh to run from project root

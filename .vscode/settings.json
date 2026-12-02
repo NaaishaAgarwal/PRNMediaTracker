@@ -7,7 +7,18 @@
         "lib/**/*.jar",
         "build/javafx/javafx.base.jar",
         "build/javafx/javafx.controls.jar",
-        "build/javafx/javafx.graphics.jar"
+        "build/javafx/javafx.graphics.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/jfx.incubator.richtext.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/jfx.incubator.input.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/jdk.jsobject.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx.web.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx.swing.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx.media.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx.graphics.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx.fxml.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx.controls.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx.base.jar",
+        "/Users/bhaskarbora/Downloads/javafx-sdk-27.0.1.1/lib/javafx-swt.jar"
     ],
     "java.test.config": {
         "name": "JavaFX tests",
